@@ -56,21 +56,42 @@ dotnet pack Spark.Libraries/Spark.Libraries.csproj --configuration Release --out
 ### Option 1: Using PowerShell Script (Recommended)
 
 ```powershell
-# Publish package to NuGet.org
+# Publish package to NuGet.org only
 .\publish-packages.ps1 -ApiKey "your-api-key-here"
+
+# Publish to GitHub Packages only
+.\publish-packages.ps1 -GitHubToken "your-github-token" -PublishToGitHub
+
+# Publish to BOTH NuGet.org and GitHub Packages
+.\publish-packages.ps1 -ApiKey "your-api-key" -GitHubToken "your-github-token" -PublishToBoth
 
 # Dry run (test without actually publishing)
 .\publish-packages.ps1 -ApiKey "your-api-key-here" -DryRun
 
-# Publish to custom source
+# Publish to custom NuGet source
 .\publish-packages.ps1 -ApiKey "your-api-key-here" -Source "https://custom-nuget-feed.com"
 ```
 
-### Option 2: Manual Publishing
+### Option 2: Automated with GitHub Actions
+
+Push a version tag to automatically publish to both locations:
 
 ```bash
-# Publish Spark package
+# Create and push a version tag
+git tag v1.0.0
+git push origin v1.0.0
+
+# Or trigger manually from GitHub Actions tab
+```
+
+### Option 3: Manual Publishing
+
+```bash
+# Publish to NuGet.org
 dotnet nuget push "./nupkg/Spark.1.0.0.nupkg" --api-key YOUR_API_KEY --source https://api.nuget.org/v3/index.json
+
+# Publish to GitHub Packages
+dotnet nuget push "./nupkg/Spark.1.0.0.nupkg" --api-key YOUR_GITHUB_TOKEN --source https://nuget.pkg.github.com/StudyAhead/index.json
 ```
 
 ## 📋 Pre-Publishing Checklist

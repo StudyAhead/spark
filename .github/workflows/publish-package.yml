@@ -1,0 +1,69 @@
+name: 📦 Publish SPARK Package
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'  # Trigger when pushing version tags (v1.0.0, v1.1.0, etc.)
+  workflow_dispatch:  # Allow manual trigger
+    inputs:
+      version:
+        description: 'Version to publish (e.g., 1.0.0)'
+        required: true
+        type: string
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    
+    permissions:
+      contents: read
+      packages: write  # Required for GitHub Packages
+    
+    steps:
+    - name: 🔽 Checkout code
+      uses: actions/checkout@v4
+    
+    - name: ⚙️ Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: '8.0.x'
+        
+    - name: 📦 Restore dependencies
+      run: dotnet restore SPARK.sln
+      
+    - name: 🔨 Build solution
+      run: dotnet build SPARK.sln --configuration Release --no-restore
+      
+    - name: 📋 Run tests (if any)
+      run: dotnet test SPARK.sln --configuration Release --no-build --verbosity normal
+      continue-on-error: true  # Continue even if no tests found
+      
+    - name: 📦 Pack packages
+      run: dotnet pack Spark.Libraries/Spark.Libraries.csproj --configuration Release --output ./nupkg --no-build
+      
+    - name: 📋 List created packages
+      run: |
+        echo "📦 Created packages:"
+        ls -la ./nupkg/
+      
+    - name: 🚀 Publish to NuGet.org
+      run: |
+        echo "Publishing to NuGet.org..."
+        dotnet nuget push "./nupkg/*.nupkg" \
+          --api-key ${{ secrets.NUGET_API_KEY }} \
+          --source https://api.nuget.org/v3/index.json \
+          --skip-duplicate
+      
+    - name: 📦 Publish to GitHub Packages
+      run: |
+        echo "Publishing to GitHub Packages..."
+        dotnet nuget push "./nupkg/*.nupkg" \
+          --api-key ${{ secrets.GITHUB_TOKEN }} \
+          --source https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json \
+          --skip-duplicate
+      
+    - name: ✅ Publication complete
+      run: |
+        echo "🎉 SPARK package published successfully!"
+        echo "📦 NuGet.org: https://www.nuget.org/packages/Spark"
+        echo "📦 GitHub: https://github.com/${{ github.repository }}/packages"

@@ -11,6 +11,14 @@
 *.sln.docstates
 *.env
 
+# Environment variables and secrets
+.env
+.env.local
+.env.production
+.env.staging
+*.secrets
+tokens.txt
+
 # User-specific files (MonoDevelop/Xamarin Studio)
 *.userprefs
 
