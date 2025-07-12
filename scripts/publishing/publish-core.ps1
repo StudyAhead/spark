@@ -41,7 +41,7 @@ if (!(Test-Path $PackagePath)) {
     exit 1
 }
 
-$packages = Get-ChildItem "$PackagePath\Spark.*.nupkg" | Where-Object { $_.Name -notlike "*.symbols.nupkg" }
+$packages = Get-ChildItem "$PackagePath\SparkToolkit.*.nupkg" | Where-Object { $_.Name -notlike "*.symbols.nupkg" }
 
 if ($packages.Count -eq 0) {
     Write-Host "❌ Error: No SPARK package found in $PackagePath" -ForegroundColor Red
