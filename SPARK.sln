@@ -1,0 +1,31 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36127.28 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Spark.Core", "Spark.Core\Spark.Core.csproj", "{BE26B19C-5259-49D3-99AC-4515BB983B68}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Spark.Libraries", "Spark.Libraries\Spark.Libraries.csproj", "{118362B7-67E0-4F97-9E2B-6F31FE05090E}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{BE26B19C-5259-49D3-99AC-4515BB983B68}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BE26B19C-5259-49D3-99AC-4515BB983B68}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BE26B19C-5259-49D3-99AC-4515BB983B68}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BE26B19C-5259-49D3-99AC-4515BB983B68}.Release|Any CPU.Build.0 = Release|Any CPU
+		{118362B7-67E0-4F97-9E2B-6F31FE05090E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{118362B7-67E0-4F97-9E2B-6F31FE05090E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{118362B7-67E0-4F97-9E2B-6F31FE05090E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{118362B7-67E0-4F97-9E2B-6F31FE05090E}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {369B0C39-0D44-4230-AC90-CD45DF9F30C3}
+	EndGlobalSection
+EndGlobal
