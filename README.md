@@ -43,7 +43,7 @@
 ## 📦 Installation
 
 ```bash
-dotnet add package Spark
+dotnet add package SparkToolkit
 ```
 
 ---

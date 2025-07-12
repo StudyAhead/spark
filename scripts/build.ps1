@@ -25,19 +25,19 @@ Remove-Item "$OutputPath\*.snupkg" -Force -ErrorAction SilentlyContinue
 try {
     # Restore packages
     Write-Host "`nRestoring NuGet packages..." -ForegroundColor Yellow
-    dotnet restore SPARK.sln
+    dotnet restore Spark.sln
     if ($LASTEXITCODE -ne 0) { throw "Package restore failed" }
 
     # Build solution
     if (!$SkipBuild) {
         Write-Host "`nBuilding solution..." -ForegroundColor Yellow
-        dotnet build SPARK.sln --configuration $Configuration --no-restore
+        dotnet build Spark.sln --configuration $Configuration --no-restore
         if ($LASTEXITCODE -ne 0) { throw "Build failed" }
     }
 
-    # Pack main Spark package (includes Spark.Core internally)
+    # Pack main Spark package
     Write-Host "`nPacking Spark package..." -ForegroundColor Yellow
-    dotnet pack "Spark.Libraries\Spark.Libraries.csproj" --configuration $Configuration --no-build --output $OutputPath
+    dotnet pack "Spark\Spark.csproj" --configuration $Configuration --no-build --output $OutputPath
     if ($LASTEXITCODE -ne 0) { throw "Spark package creation failed" }
 
     # List created packages
@@ -55,7 +55,7 @@ try {
 
     Write-Host "`nBuild and pack completed successfully!" -ForegroundColor Green
     Write-Host "Package is available in: $OutputPath" -ForegroundColor Cyan
-    Write-Host "`nTo install: dotnet add package Spark" -ForegroundColor Cyan
+    Write-Host "`nTo install: dotnet add package SparkToolkit" -ForegroundColor Cyan
 }
 catch {
     Write-Host "`nError: $_" -ForegroundColor Red

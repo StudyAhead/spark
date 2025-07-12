@@ -12,7 +12,7 @@ $hasErrors = $false
 $hasWarnings = $false
 
 # Check project file exists
-$projectFile = "Spark.Libraries\Spark.Libraries.csproj"
+$projectFile = "Spark\Spark.csproj"
 if (!(Test-Path $projectFile)) {
     Write-Host "❌ ERROR: Project file not found: $projectFile" -ForegroundColor Red
     $hasErrors = $true
@@ -117,7 +117,7 @@ if (!(Test-Path "CHANGELOG.md")) {
 # Check if solution builds
 Write-Host "`n🔨 Build Check:" -ForegroundColor Cyan
 try {
-    $buildOutput = dotnet build SPARK.sln --configuration Release --verbosity quiet 2>&1
+    $buildOutput = dotnet build Spark.sln --configuration Release --verbosity quiet 2>&1
     if ($LASTEXITCODE -eq 0) {
         Write-Host "✅ Solution builds successfully" -ForegroundColor Green
     } else {
@@ -152,8 +152,8 @@ if ($hasErrors) {
 } else {
     Write-Host "✅ VALIDATION PASSED - Ready for publishing!" -ForegroundColor Green
     Write-Host "`nNext steps:" -ForegroundColor Cyan
-    Write-Host "1. Run: .\build-packages.ps1" -ForegroundColor White
-    Write-Host "2. Run: .\publish-packages.ps1 -ApiKey 'your-api-key'" -ForegroundColor White
+    Write-Host "1. Run: .\scripts\build.ps1" -ForegroundColor White
+    Write-Host "2. Run: .\scripts\publishing\publish-core.ps1 -ApiKey 'your-api-key'" -ForegroundColor White
 }
 
 # Show what will be visible after publishing

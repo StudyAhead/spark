@@ -110,8 +110,8 @@ try {
     
     if ($ApiKey) {
         Write-Host "`nNuGet.org:" -ForegroundColor Cyan
-        Write-Host "  Check status: https://www.nuget.org/packages/Spark" -ForegroundColor Cyan
-        Write-Host "  Install: dotnet add package Spark" -ForegroundColor Green
+        Write-Host "  Check status: https://www.nuget.org/packages/SparkToolkit" -ForegroundColor Cyan
+        Write-Host "  Install: dotnet add package SparkToolkit" -ForegroundColor Green
     }
     
     if ($PublishToGitHub) {
