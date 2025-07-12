@@ -13,11 +13,11 @@
 
         public static class Production
         {
-            public const string Gateway = "https://gateway.example.com";
-            public const string AuthenticationService = "https://auth.example.com";
-            public const string UserService = "https://user.example.com";
-            public const string FlashcardService = "https://flashcard.example.com";
-            public const string ChronosService = "https://chronos.example.com";
+            public const string Gateway = "https://sa-gateway.azurewebsites.net";
+            public const string AuthenticationService = "https://sa-authentication-service.azurewebsites.net";
+            public const string UserService = "https://sa-user-service.azurewebsites.net";
+            public const string FlashcardService = "https://sa-flashcard-service.azurewebsites.net";
+            public const string ChronosService = "https://sa-chronos-service.azurewebsites.net";
         }
 
     }

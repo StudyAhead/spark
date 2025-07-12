@@ -31,6 +31,8 @@ namespace Spark.Libraries.MessageQueues.RedisPubSub.Subscriber
             Logs();
         }
 
+        public int SubscribedChannelCount => _handlers.Count;
+
         private void Logs()
         {
             if (_handlers.Count == 0)

@@ -36,6 +36,8 @@ namespace Spark.Libraries.BackgroundServices.Workers
 
         }
 
+        public int WorkerCount => _workers.Count; // Property to get the current number of active workers
+
         // Main execution loop for the background service
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
