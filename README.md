@@ -277,27 +277,4 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ---
 
-## 📦 Publishing
-
-### Quick Publishing
-```powershell
-# Publish to NuGet.org
-.\publish.ps1 nuget
-
-# Publish to GitHub Packages  
-.\publish.ps1 github
-
-# Publish to both locations
-.\publish.ps1 both
-
-# Test run (no actual publishing)
-.\publish.ps1 test
-```
-
-### Documentation
-- **[Publishing Guide](docs/publishing-guide.md)** - Complete publishing documentation
-- **[Repository Setup](docs/repository-setup.md)** - Setup guide for organizations
-
----
-
 **Built with ❤️ for the .NET community**
