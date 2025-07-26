@@ -5,9 +5,9 @@
         public string Username { get; set; } = string.Empty;
         public string Password { get; set; } = string.Empty;
         public string Host { get; set; } = string.Empty;
-        public string Port { get; set; } = string.Empty;
         public string DatabaseName { get; set; } = string.Empty;
+        public bool IsRetryWrites { get; set; } = true;
 
-        public string ConnectionString => $"mongodb://{Username}:{Password}@{Host}:{Port}/{DatabaseName}?authSource=admin&readPreference=primary&appname=MongoDB%20Compass&ssl=true";
+        public string ConnectionString => $"mongodb+srv://{Username}:{Password}@{Host}/?retryWrites={IsRetryWrites}&w=majority&appName={DatabaseName}";
     }
 }
