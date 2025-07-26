@@ -12,5 +12,10 @@
         /// </summary>
         public const int DefaultEachPage = 10;
 
+        /// <summary>
+        /// Default administrator user ID.
+        /// </summary>
+        public const string AdminId = "a3d01708-8239-4afc-a83e-4ebe83c71043";
+
     }
 }
