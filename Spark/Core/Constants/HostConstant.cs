@@ -4,11 +4,11 @@
     {
         public static class LocalHost
         {
-            public const string Gateway = "https://localhost:5001";
-            public const string AuthenticationService = "https://localhost:7152";
-            public const string UserService = "https://localhost:7242";
-            public const string FlashcardService = "https://localhost:7031";
-            public const string ChronosService = "https://localhost:7196";
+            public const string Gateway = "https://localhost:7085";
+            public const string AuthenticationService = "https://localhost:7193";
+            public const string UserService = "https://localhost:7039";
+            public const string FlashcardService = "https://localhost:7001";
+            public const string ChronosService = "https://localhost:7287";
         }
 
         public static class Production
