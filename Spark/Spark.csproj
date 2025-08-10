@@ -7,10 +7,10 @@
 
 	  <!-- Main Package Information -->
 	  <PackageId>SparkToolkit</PackageId>
-	  <Version>1.0.7</Version>
-	  <AssemblyVersion>1.0.0.7</AssemblyVersion>
-	  <FileVersion>1.0.0.7</FileVersion>
-	  <PackageVersion>1.0.7</PackageVersion>
+	  <Version>1.1.0</Version>
+	  <AssemblyVersion>1.1.0</AssemblyVersion>
+	  <FileVersion>1.0.1.0</FileVersion>
+	  <PackageVersion>1.1.0</PackageVersion>
 
 	  <!-- Package Metadata -->
 	  <Title>SPARK - Service Pack and Rapid Kit</Title>
@@ -105,15 +105,20 @@
 		<PackageReference Include="MongoDB.Driver.Core" Version="2.30.0" />
 		<PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
 		<PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="9.0.4" />
+		<PackageReference Include="Polly" Version="8.6.2" />
 		<PackageReference Include="Scalar.AspNetCore" Version="2.4.13" />
 		<PackageReference Include="StackExchange.Redis" Version="2.8.37" />
 		<PackageReference Include="Swashbuckle.AspNetCore" Version="8.1.4" />
 	</ItemGroup>
 
 	<ItemGroup>
-		<None Include="..\README.md" Pack="true" PackagePath="\"/>
-		<None Include="..\CHANGELOG.md" Pack="true" PackagePath="\"/>
-		<None Include="..\icon.png" Pack="true" PackagePath="\"/>
+		<None Include="..\README.md" Pack="true" PackagePath="\" />
+		<None Include="..\CHANGELOG.md" Pack="true" PackagePath="\" />
+		<None Include="..\icon.png" Pack="true" PackagePath="\" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <Folder Include="Core\Helpers\" />
 	</ItemGroup>
 
 

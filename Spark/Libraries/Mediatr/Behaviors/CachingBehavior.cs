@@ -1,10 +1,10 @@
 ﻿using Spark.Libraries.Cache;
 using MediatR;
 using Spark.Core.Attributes;
-using Spark.Core.Helpers;
 using Spark.Core.Models.Common;
 using System.Collections;
 using System.Reflection;
+using Spark.Libraries.Cache.Helpers;
 
 namespace Spark.Libraries.Mediatr.Behaviors
 {
@@ -27,10 +27,10 @@ namespace Spark.Libraries.Mediatr.Behaviors
             }
 
             // Generate cache key
-            var key = $"{NameHelper.GenerateName(request, new object[] { request })}";
+            var key = ProdCacheKey.Compute(request, prefix: cacheAttribute.Key, scope: typeof(TRequest).Name);
 
             // Check if the cache has the response
-            var cached = await _cache.GetAsync<TResponse>($"{cacheAttribute.Key}:{key}");
+            var cached = await _cache.GetAsync<TResponse>(key);
             if (cached is not null)
             {
                 return cached;
@@ -40,11 +40,12 @@ namespace Spark.Libraries.Mediatr.Behaviors
             var response = await next();
 
             // Check if error occurred or response.Data is empty
-            if ((response is ApiResponse apiResponse && apiResponse.IsSuccess && apiResponse.Data != null) ||
-            (response is IEnumerable enumerables && enumerables.Cast<dynamic>().Any()))
+            var shouldCache = (response is ApiResponse apiResponse && apiResponse.IsSuccess && apiResponse.Data != null) ||
+                            (response is IEnumerable enumerables && enumerables.Cast<dynamic>().Any());
+            if (shouldCache)
             {
                 // Set the cache with the response
-                await _cache.SetAsync(cacheAttribute.Key, key, response, cacheAttribute.ExpirationTime);
+                await _cache.SetAsync(key, response, cacheAttribute.ExpirationTime);
             }
 
             return response;

@@ -26,7 +26,7 @@ namespace Spark.Libraries.MessageQueues.RedisPubSub.Subscriber
             _taskQueue = taskQueue;
             _logger = logger;
 
-            // Discovery hadndlers from DI Container
+            // Discover handlers from assemblies (no service resolution to avoid scope leaks)
             _handlers = HandlerDiscovery.GetChannelHandlers(serviceProvider);
             Logs();
         }
@@ -45,7 +45,7 @@ namespace Spark.Libraries.MessageQueues.RedisPubSub.Subscriber
 
             foreach (var handler in _handlers)
             {
-                _logger.LogInformation("[Subcsriber] Found {HandlerCount} handlers for channel {Channel}",
+                _logger.LogInformation("[Subscriber] Found {HandlerCount} handlers for channel {Channel}",
                     handler.Value.Count, handler.Key);
             }
         }
@@ -65,48 +65,124 @@ namespace Spark.Libraries.MessageQueues.RedisPubSub.Subscriber
         {
             var subscriber = _connectionMultiplexer.GetSubscriber();
 
-            foreach (var channelEntry in _handlers)
+            // Freeze handler map to avoid race while subscribing
+            var snapshot = _handlers.ToArray();
+            var tasks = new List<Task>(snapshot.Length);
+
+            foreach (var (channelName, handlersForChannel) in snapshot)
             {
-                var channel = channelEntry.Key;
-                await subscriber.SubscribeAsync(channel, async (redisChannel, value) =>
+                var channel = new RedisChannel(channelName, RedisChannel.PatternMode.Literal);
+
+                // Use ChannelMessageQueue to avoid async-void callback
+                var queue = await subscriber.SubscribeAsync(channel).ConfigureAwait(false);
+
+                _logger.LogInformation("Subscribed to Redis channel: {Channel} with {HandlerCount} handlers",
+                    channelName, handlersForChannel.Count);
+
+                tasks.Add(ProcessChannelAsync(queue, channelName, handlersForChannel, stoppingToken));
+            }
+
+            try
+            {
+                await Task.WhenAll(tasks).ConfigureAwait(false);
+            } catch (OperationCanceledException)
+            {
+                // normal shutdown
+            } finally
+            {
+                // Cleanly unsubscribe on stop
+                foreach (var (channelName, _) in snapshot)
                 {
                     try
                     {
-                        if (!value.HasValue)
-                        {
-                            _logger.LogWarning("Received null or empty message from channel {Channel}", channel);
-                            return;
-                        }
+                        await subscriber.UnsubscribeAsync(new RedisChannel(channelName, RedisChannel.PatternMode.Literal))
+                            .ConfigureAwait(false);
+                    } catch (Exception ex)
+                    {
+                        _logger.LogDebug(ex, "Unsubscribe failed for {Channel}", channelName);
+                    }
+                }
+            }
+        }
 
-                        var message = JsonSerializer.Deserialize<RedisMessage>(value);
-                        if (message == null)
-                        {
-                            _logger.LogWarning("Failed to deserialize message from channel {Channel}", channel);
-                            return;
-                        }
+        private async Task ProcessChannelAsync(
+            ChannelMessageQueue queue,
+            string channelName,
+            List<HandlerInfo> handlersForChannel,
+            CancellationToken ct)
+        {
+            var db = _connectionMultiplexer.GetDatabase();
 
-                        // Select handler suitable for message type
-                        var eligibleHandlers = channelEntry.Value
-                            .Where(h => h.MessageType == "*" || h.MessageType == message.Type)
-                            .ToList();
+            while (!ct.IsCancellationRequested)
+            {
+                ChannelMessage msg;
+                try
+                {
+                    msg = await queue.ReadAsync(ct).ConfigureAwait(false);
+                } catch (OperationCanceledException)
+                {
+                    break; // app stopping
+                } catch (ObjectDisposedException)
+                {
+                    break; // unsubscribed/disposing
+                }
 
-                        foreach (var handlerInfo in eligibleHandlers)
+                if (!msg.Message.HasValue)
+                {
+                    _logger.LogWarning("Received null or empty message from channel {Channel}", channelName);
+                    continue;
+                }
+
+                RedisMessage? envelope;
+                try
+                {
+                    envelope = JsonSerializer.Deserialize<RedisMessage>(msg.Message);
+                    if (envelope is null)
+                    {
+                        _logger.LogWarning("Failed to deserialize message from channel {Channel}", channelName);
+                        continue;
+                    }
+                } catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Deserialize error on channel {Channel}", channelName);
+                    continue;
+                }
+
+                // (tùy chọn) dedup theo Id
+                if (!string.IsNullOrEmpty(envelope.MessageId))
+                {
+                    try
+                    {
+                        var first = await db.StringSetAsync($"dedup:{envelope.MessageId}", "1", TimeSpan.FromHours(1), When.NotExists)
+                                            .ConfigureAwait(false);
+                        if (!first)
                         {
-                            await _taskQueue.QueueMessageProcessing(message, handlerInfo.Type, _serviceProvider);
-                            _logger.LogDebug("Queued message of type {MessageType} for handler {Handler}",
-                                message.Type, handlerInfo.Type.Name);
+                            _logger.LogDebug("Skip duplicate message {Id} on {Channel}", envelope.MessageId, channelName);
+                            continue;
                         }
                     } catch (Exception ex)
                     {
-                        _logger.LogError(ex, "Error processing Redis message from channel {Channel}", channel);
+                        _logger.LogDebug(ex, "Dedup check failed for message {Id}", envelope.MessageId);
                     }
-                });
+                }
 
-                _logger.LogInformation("Subscribed to Redis channel: {Channel} with {HandlerCount} handlers",
-                    channel, channelEntry.Value.Count);
+                var eligible = handlersForChannel
+                    .Where(h => h.MessageType == "*" || string.Equals(h.MessageType, envelope.Type, StringComparison.Ordinal))
+                    .ToList();
+
+                foreach (var h in eligible)
+                {
+                    try
+                    {
+                        await _taskQueue.QueueMessageProcessing(envelope, h.Type, _serviceProvider, h.PipelineName, ct)
+                                        .ConfigureAwait(false);
+                        _logger.LogDebug("Queued message of type {MessageType} for handler {Handler}", envelope.Type, h.Type.Name);
+                    } catch (OperationCanceledException) { return; } catch (Exception ex)
+                    {
+                        _logger.LogError(ex, "Error queueing message for handler {Handler} on channel {Channel}", h.Type.Name, channelName);
+                    }
+                }
             }
-
-            await Task.Delay(Timeout.Infinite, stoppingToken);
         }
     }
 }

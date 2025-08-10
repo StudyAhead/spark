@@ -1,28 +1,53 @@
-﻿using Spark.Libraries.MessageQueues.RedisPubSub.Settings;
+﻿using Spark.Core.Extensions;
+using Spark.Libraries.MessageQueues.RedisPubSub.Options;
+using Spark.Libraries.MessageQueues.RedisPubSub.Settings;
+using Spark.Libraries.RetryStragety.Services;
 using StackExchange.Redis;
 using System.Text.Json;
+using static Spark.Libraries.RetryStragety.Settings.ResilienceDefaults;
 
 namespace Spark.Libraries.MessageQueues.RedisPubSub.Services
 {
+
     public class RedisPublishService : IRedisPublishService
     {
-        private readonly IConnectionMultiplexer _connectionMultiplexer;
+        private readonly IConnectionMultiplexer _conn;
+        private readonly IResiliencePipelineFactory _pipelineFactory;
 
-        public RedisPublishService(IConnectionMultiplexer connectionMultiplexer)
+        public RedisPublishService(IConnectionMultiplexer conn, IResiliencePipelineFactory pf)
         {
-            _connectionMultiplexer = connectionMultiplexer;
+            _conn = conn;
+            _pipelineFactory = pf;
         }
 
-        public async Task PublishAsync<T>(string channel, string type, T payload)
+        public async Task<bool> PublishAsync<T>(string channel, string type, T payload, RedisPublishOptions? options = null)
         {
             var message = RedisMessage.Create(channel, type, payload);
-            await PublishAsync(channel, message);
+
+            options ??= new RedisPublishOptions
+            {
+                PipelineName = PresetTypeDefault.PubSubReliable.GetDescription(),
+                CancellationToken = default
+            };
+
+            return await PublishAsync(channel, message, options);
         }
 
-        public async Task PublishAsync(string channel, RedisMessage message)
+        private async Task<bool> PublishAsync(string channel, RedisMessage message, RedisPublishOptions options)
         {
-            var subscriber = _connectionMultiplexer.GetSubscriber();
-            await subscriber.PublishAsync(channel, JsonSerializer.Serialize(message));
+            // default bool pipeline treats false as failure
+            var pipeline = _pipelineFactory.GetOrCreatePipeline<bool>(options.PipelineName);
+            var json = JsonSerializer.Serialize(message);
+            return await pipeline.ExecuteAsync(async pollyToken =>
+            {
+                using var linked = CancellationTokenSource.CreateLinkedTokenSource(pollyToken, options.CancellationToken);
+                var redisChannel = new RedisChannel(channel, RedisChannel.PatternMode.Literal);
+                long receivers = await _conn.GetSubscriber()
+                    .PublishAsync(redisChannel, json)
+                    .WaitAsync(linked.Token);
+
+                return receivers > 0;
+            }, options.CancellationToken);
         }
     }
 }

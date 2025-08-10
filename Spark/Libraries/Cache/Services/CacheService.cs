@@ -82,6 +82,11 @@ namespace Spark.Libraries.Cache.Services
 
         }
 
+        public async Task SetAsync<T>(string key, T value, int timeCache)
+        {
+            await _cache.StringSetAsync(key, JsonConvert.SerializeObject(value, jsonOpt), TimeSpan.FromMinutes(timeCache));
+        }
+
         public async Task RemoveTypeAsync(string type)
         {
             var keys = await ScanKeysByPrefixAsync(type);

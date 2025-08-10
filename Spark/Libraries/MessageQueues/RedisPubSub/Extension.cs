@@ -1,8 +1,10 @@
-﻿using Spark.Libraries.BackgroundServices.Workers;
+﻿using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Spark.Libraries.BackgroundServices.Workers;
 using Spark.Libraries.MessageQueues.RedisPubSub.Options;
 using Spark.Libraries.MessageQueues.RedisPubSub.Services;
 using Spark.Libraries.MessageQueues.RedisPubSub.Subscriber;
-using Microsoft.Extensions.DependencyInjection;
+using Spark.Libraries.RetryStragety;
 using System.Reflection;
 
 namespace Spark.Libraries.MessageQueues.RedisPubSub
@@ -13,7 +15,7 @@ namespace Spark.Libraries.MessageQueues.RedisPubSub
         /// Register both publisher and subscriber Redis
         /// </summary>
         ///
-        public static IServiceCollection AddRedisPubSub(this IServiceCollection services)
+        public static IServiceCollection AddRedisPubSub(this IServiceCollection services, IConfiguration configuration)
         {
             // Register Redis Pub/Sub services
             services.AddSingleton<IRedisPublishService, RedisPublishService>();
@@ -24,14 +26,20 @@ namespace Spark.Libraries.MessageQueues.RedisPubSub
             services.AddHostedService(provider => provider.GetRequiredService<RedisSubscriberBackgroundService>());
             services.AddHostedService<WorkerService<RedisPubSubQueue>>();
 
+            // Register resilience pipelines for Redis Pub/Sub
+            services.AddResiliencePipelines(configuration);
+
             return services;
         }
 
         /// <summary>
         /// Register only Redis Publisher
         /// </summary>
-        public static IServiceCollection AddRedisPublisher(this IServiceCollection services)
+        public static IServiceCollection AddRedisPublisher(this IServiceCollection services, IConfiguration configuration)
         {
+            // Register resilience pipelines for Redis Pub/Sub
+            services.AddResiliencePipelines(configuration);
+
             services.AddSingleton<IRedisPublishService, RedisPublishService>();
             return services;
         }
@@ -39,13 +47,16 @@ namespace Spark.Libraries.MessageQueues.RedisPubSub
         /// <summary>
         /// Register only Redis Subscriber
         /// </summary>
-        public static IServiceCollection AddRedisSubscriber(this IServiceCollection services)
+        public static IServiceCollection AddRedisSubscriber(this IServiceCollection services, IConfiguration configuration)
         {
             services.AddSingleton<RedisPubSubQueue>();
             services.AddSingleton<RedisSubscriberBackgroundService>();
 
             services.AddHostedService(provider => provider.GetRequiredService<RedisSubscriberBackgroundService>());
             services.AddHostedService<WorkerService<RedisPubSubQueue>>();
+
+            // Register resilience pipelines for Redis Pub/Sub
+            services.AddResiliencePipelines(configuration);
 
             return services;
         }
