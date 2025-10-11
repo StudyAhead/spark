@@ -6,7 +6,7 @@ namespace Spark.Libraries.RetryStragety.Services
     public interface IResiliencePipelineFactory
     {
         /// <summary>
-        /// /// Get or create a ResiliencePipeline<T> for the named config.
+        /// Get or create a ResiliencePipeline<T> for the named config.
         /// resultFailurePredicate: optional predicate that returns true when a result should be treated as failure (so retry/cb will trigger).
         /// customShouldHandleBuilder: optional builder to produce a PredicateBuilder<T> (for custom exception/result handling).
         /// </summary>

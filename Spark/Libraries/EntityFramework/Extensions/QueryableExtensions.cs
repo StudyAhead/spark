@@ -54,12 +54,13 @@ namespace Spark.Libraries.EntityFramework.Extensions
         /// <param name="query">The queryable to apply pagination to</param>
         /// <param name="page">The page number</param>
         /// <param name="pageSize">The number of items per page</param>
+        /// <param name="cancellationToken">Cancellation token</param>
         /// <returns>The queryable with pagination applied</returns>
         public static async Task<PagedList<T>> ToPagedListAsync<T>(
             this IQueryable<T> query, 
             int page, 
             int pageSize,
-            CancellationToken cancellationToken) 
+            CancellationToken cancellationToken = default) 
             where T : class
         {
             var count = await query.CountAsync(cancellationToken);

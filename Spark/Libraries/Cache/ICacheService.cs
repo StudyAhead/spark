@@ -14,6 +14,7 @@
         /// Get cache value by key
         /// </summary>
         /// <typeparam name="T"></typeparam>
+        /// <param name="type"></param>
         /// <param name="key"></param>
         /// <returns></returns>
         Task<T> GetAsync<T>(string type, string key);
@@ -22,6 +23,7 @@
         /// Set cache value by key
         /// </summary>
         /// <typeparam name="T"></typeparam>
+        /// <param name="type"></param>
         /// <param name="key"></param>
         /// <param name="value"></param>
         /// <returns></returns>
@@ -58,6 +60,7 @@
         /// <summary>
         /// Remove cache value by key
         /// </summary>
+        /// <param name="type"></param>
         /// <param name="key"></param>
         /// <returns></returns>
         Task RemoveAsync(string type, string key);

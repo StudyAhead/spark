@@ -136,7 +136,8 @@ namespace Spark.Libraries.MessageQueues.RedisPubSub.Subscriber
                 RedisMessage? envelope;
                 try
                 {
-                    envelope = JsonSerializer.Deserialize<RedisMessage>(msg.Message);
+                    // Ensure msg.Message is not null before deserialization
+                    envelope = JsonSerializer.Deserialize<RedisMessage>(msg.Message.ToString());
                     if (envelope is null)
                     {
                         _logger.LogWarning("Failed to deserialize message from channel {Channel}", channelName);

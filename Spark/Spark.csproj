@@ -7,10 +7,10 @@
 
 	  <!-- Main Package Information -->
 	  <PackageId>SparkToolkit</PackageId>
-	  <Version>1.1.0</Version>
-	  <AssemblyVersion>1.1.0</AssemblyVersion>
-	  <FileVersion>1.0.1.0</FileVersion>
-	  <PackageVersion>1.1.0</PackageVersion>
+	  <Version>1.1.1</Version>
+	  <AssemblyVersion>1.1.1</AssemblyVersion>
+	  <FileVersion>1.0.1.1</FileVersion>
+	  <PackageVersion>1.1.1</PackageVersion>
 
 	  <!-- Package Metadata -->
 	  <Title>SPARK - Service Pack and Rapid Kit</Title>
@@ -22,7 +22,7 @@
 	  <Authors>MaxH2k3</Authors>
 	  <Company>StudyAhead</Company>
 	  <Product>SPARK - Service Pack and Rapid Kit</Product>
-	  <Copyright>Copyright © 2024 StudyAhead</Copyright>
+	  <Copyright>Copyright © 2025 StudyAhead</Copyright>
 
 	  <!-- Repository and Links -->
 	  <PackageProjectUrl>https://github.com/StudyAhead/spark</PackageProjectUrl>
@@ -38,6 +38,7 @@
 	  <IncludeSymbols>true</IncludeSymbols>
 	  <SymbolPackageFormat>snupkg</SymbolPackageFormat>
 	  <GenerateDocumentationFile>true</GenerateDocumentationFile>
+	  <NoWarn>1591;1608;1570;0618</NoWarn>
 
 	  <!-- Release Notes -->
 	  <PackageReleaseNotes>
@@ -119,6 +120,8 @@
 
 	<ItemGroup>
 	  <Folder Include="Core\Helpers\" />
+	  <Folder Include="Core\Models\Metadata\" />
+	  <Folder Include="Core\SeedWorks\Events\" />
 	</ItemGroup>
 
 

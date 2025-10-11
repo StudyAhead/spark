@@ -39,7 +39,7 @@ namespace Spark.Libraries.RetryStragety.Services
         {
             if (string.IsNullOrEmpty(name)) throw new ArgumentNullException(nameof(name));
 
-            if (!ResilienceDefaults.TryGet(name, out var cfg))
+            if (!ResilienceDefaults.TryGet(name, out var cfg) || cfg == null)
                 throw new ArgumentException($"Pipeline config named '{name}' not found.");
 
             var key = $"{name}:{typeof(T).FullName}";

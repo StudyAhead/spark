@@ -35,12 +35,21 @@ namespace Spark.Libraries.Cache.Helpers
             var hash128 = Hash128_Base64Url(sb);
 
             if (!string.IsNullOrWhiteSpace(prefix) && !string.IsNullOrWhiteSpace(scope))
+            {
                 Console.WriteLine($"CacheKey: {prefix}:{scope}:{hash128}");
-            return $"{prefix}:{scope}:{hash128}";
+                return $"{prefix}:{scope}:{hash128}";
+            }
+                
             if (!string.IsNullOrWhiteSpace(prefix))
+            {
                 return $"{prefix}:{hash128}";
+            }
+                
             if (!string.IsNullOrWhiteSpace(scope))
+            {
                 return $"{scope}:{hash128}";
+            }
+                
             return hash128;
         }
 
@@ -196,7 +205,7 @@ namespace Spark.Libraries.Cache.Helpers
     public sealed class ReferenceEqualityComparer : IEqualityComparer<object>
     {
         public static readonly ReferenceEqualityComparer Instance = new();
-        public new bool Equals(object x, object y) => ReferenceEquals(x, y);
+        public new bool Equals(object? x, object? y) => ReferenceEquals(x, y);
         public int GetHashCode(object obj) => System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(obj);
     }
 }
