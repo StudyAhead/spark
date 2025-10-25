@@ -36,7 +36,6 @@ namespace Spark.Libraries.Cache.Helpers
 
             if (!string.IsNullOrWhiteSpace(prefix) && !string.IsNullOrWhiteSpace(scope))
             {
-                Console.WriteLine($"CacheKey: {prefix}:{scope}:{hash128}");
                 return $"{prefix}:{scope}:{hash128}";
             }
                 
