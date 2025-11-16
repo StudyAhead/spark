@@ -52,4 +52,19 @@ namespace Spark.Libraries.Repositories.Options
         /// debugging.</remarks>
         public bool IgnoreQueryFilter { get; set; } = false;
     }
+
+    /// <summary>
+    /// Specification with projection support for selecting specific fields from entities.
+    /// </summary>
+    /// <typeparam name="T">The entity type.</typeparam>
+    /// <typeparam name="TResult">The result type after projection.</typeparam>
+    public class Specification<T, TResult> : Specification<T>
+    {
+        /// <summary>
+        /// Projection expression to select specific fields from the entity.
+        /// </summary>
+        /// <remarks>This allows you to map the entity to a DTO or select only the required fields,
+        /// improving query performance by reducing data transfer.</remarks>
+        public Expression<Func<T, TResult>>? Selector { get; set; }
+    }
 }

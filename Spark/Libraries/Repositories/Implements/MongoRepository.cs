@@ -43,6 +43,29 @@ namespace Spark.Libraries.Repositories.Implements
             return await aggregate.FirstOrDefaultAsync();
         }
 
+        public async Task<TResult?> GetByAsync<TResult>(
+            Expression<Func<T, bool>> predicate,
+            Expression<Func<T, TResult>> selector,
+            params Expression<Func<T, object>>[]? includes) where TResult : class
+        {
+            // Construct and execute aggregation
+            var aggregate = _collection.Aggregate(new AggregateOptions());
+            aggregate = aggregate.Where(predicate);
+
+            if (includes != null && includes.Any())
+            {
+                foreach (var include in includes)
+                {
+                    aggregate = aggregate.Include(include);
+                }
+            }
+
+            // Project using selector
+            var projectedAggregate = aggregate.Project(selector);
+
+            return await projectedAggregate.FirstOrDefaultAsync();
+        }
+
         public async Task<PagedList<T>> GetListAsync(Specification<T>? spec, CancellationToken cancellationToken = default)
         {
             var agg = _collection.Aggregate(new AggregateOptions());
