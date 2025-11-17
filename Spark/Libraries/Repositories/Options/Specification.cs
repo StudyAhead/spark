@@ -1,4 +1,5 @@
-﻿using System.Linq.Expressions;
+﻿using Spark.Libraries.Pagination.Implements;
+using System.Linq.Expressions;
 
 namespace Spark.Libraries.Repositories.Options
 {
@@ -24,8 +25,10 @@ namespace Spark.Libraries.Repositories.Options
         /// </summary>
         public bool IsAscending { get; set; } = true;
 
+        #region Offset-based Pagination
+
         /// <summary>
-        /// Current page number for pagination.
+        /// Current page number for pagination (offset-based).
         /// </summary>
         public int? Page { get; set; }
 
@@ -33,6 +36,28 @@ namespace Spark.Libraries.Repositories.Options
         /// Page size for pagination.
         /// </summary>
         public int? PageSize { get; set; }
+
+        #endregion
+
+        #region Cursor-based Pagination
+
+        /// <summary>
+        /// Pagination mode: Offset (default) or Cursor.
+        /// </summary>
+        public PaginationMode PaginationMode { get; set; } = PaginationMode.Offset;
+
+        /// <summary>
+        /// Cursor for cursor-based pagination (encoded).
+        /// </summary>
+        public string? Cursor { get; set; }
+
+        /// <summary>
+        /// Selector expression to use as cursor key (e.g., x => x.Id, x => x.CreatedAt, x => x.User.Id).
+        /// Supports nested properties for cursor-based pagination.
+        /// </summary>
+        public Expression<Func<T, object>>? CursorKeySelector { get; set; }
+
+        #endregion
 
         /// <summary>
         /// Gets or sets a value indicating whether the query should be executed without tracking changes to the

@@ -1,5 +1,5 @@
 ﻿using Spark.Libraries.Repositories.Options;
-using Spark.Core.Models.Common;
+using Spark.Libraries.Pagination.Implements;
 using Spark.Core.SeedWorks.Abstractions;
 using System.Linq.Expressions;
 

@@ -7,10 +7,10 @@
 
 	  <!-- Main Package Information -->
 	  <PackageId>SparkToolkit</PackageId>
-	  <Version>1.1.2</Version>
-	  <AssemblyVersion>1.1.2</AssemblyVersion>
-	  <FileVersion>1.0.1.2</FileVersion>
-	  <PackageVersion>1.1.2</PackageVersion>
+	  <Version>1.1.4</Version>
+	  <AssemblyVersion>1.1.4</AssemblyVersion>
+	  <FileVersion>1.0.1.4</FileVersion>
+	  <PackageVersion>1.1.4</PackageVersion>
 
 	  <!-- Package Metadata -->
 	  <Title>SPARK - Service Pack and Rapid Kit</Title>
@@ -119,7 +119,6 @@
 
 	<ItemGroup>
 	  <Folder Include="Core\Helpers\" />
-	  <Folder Include="Core\Models\Metadata\" />
 	  <Folder Include="Core\SeedWorks\Events\" />
 	</ItemGroup>
 

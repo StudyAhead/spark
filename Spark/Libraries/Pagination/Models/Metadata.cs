@@ -1,0 +1,28 @@
+namespace Spark.Libraries.Pagination.Models
+{
+    /// <summary>
+    /// Metadata for offset-based pagination
+    /// </summary>
+    public class Metadata
+    {
+        /// <summary>
+        /// Total number of items across all pages
+        /// </summary>
+        public int TotalCount { get; set; }
+
+        /// <summary>
+        /// Number of items per page
+        /// </summary>
+        public int PageSize { get; set; }
+
+        /// <summary>
+        /// Current page number (1-based)
+        /// </summary>
+        public int CurrentPage { get; set; }
+
+        /// <summary>
+        /// Total number of pages
+        /// </summary>
+        public int TotalPages { get; set; }
+    }
+}

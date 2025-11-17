@@ -1,6 +1,6 @@
 ﻿using Spark.Libraries.Repositories.Options;
 using Spark.Core.SeedWorks.Abstractions;
-using Spark.Core.Models.Common;
+using Spark.Libraries.Pagination.Implements;
 
 namespace Spark.Libraries.Repositories.Abstractions
 {
