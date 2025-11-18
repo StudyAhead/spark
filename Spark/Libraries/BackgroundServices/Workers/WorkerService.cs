@@ -24,16 +24,15 @@ namespace Spark.Libraries.BackgroundServices.Workers
             // Logs
             _logger = logger;
 
-            _logger.LogInformation(LogMessages.InitLogMessage, typeof(TQueue).Name);
+            _logger.LogInformation(LogMessages.WorkerServiceInitialized, typeof(TQueue).Name);
             _logger.LogInformation(
-                "[WorkerService] Initialized with settings: MinWorkers={MinWorkers}, MaxWorkers={MaxWorkers}, ScaleInterval={ScaleInterval} seconds, TaskThresholdToScaleUp={TaskThresholdToScaleUp}, TaskThresholdToScaleDown={TaskThresholdToScaleDown}",
+                LogMessages.WorkerServiceInitializedWithSettings,
                 _workerSettings.MinWorkerCount,
                 _workerSettings.MaxWorkerCount,
                 _workerSettings.ScaleInterval,
                 _workerSettings.TaskThresholdToScaleUp,
                 _workerSettings.TaskThresholdToScaleDown
             );
-
         }
 
         public int WorkerCount => _workers.Count; // Property to get the current number of active workers
@@ -57,10 +56,10 @@ namespace Spark.Libraries.BackgroundServices.Workers
         // Monitors the queue and scales workers up or down based on task demand
         public async Task MonitorAndScaleAsync(CancellationToken stoppingToken)
         {
-            _logger.LogInformation("[AutoScale] Monitoring and scaling workers...");
+            _logger.LogInformation(LogMessages.WorkerAutoScaleMonitoring);
             while (!stoppingToken.IsCancellationRequested)
             {
-                _logger.LogDebug("[AutoScale] Checking task demand...");
+                _logger.LogDebug(LogMessages.WorkerAutoScaleChecking);
                 try
                 {
                     // Wait for the next scaling interval
@@ -80,7 +79,7 @@ namespace Spark.Libraries.BackgroundServices.Workers
                             {
                                 AddWorker(stoppingToken);
                             }
-                            _logger.LogInformation("[AutoScale] Scaled up workers to {Count}", _workers.Count);
+                            _logger.LogInformation(LogMessages.WorkerScaledUp, _workers.Count);
                         }
 
                         // Scale down: Remove workers if task demand is low and worker count is above minimum
@@ -91,16 +90,18 @@ namespace Spark.Libraries.BackgroundServices.Workers
                             {
                                 await RemoveWorker();
                             }
-                            _logger.LogInformation("[AutoScale] Scaled down workers to {Count}", _workers.Count);
+                            _logger.LogInformation(LogMessages.WorkerScaledDown, _workers.Count);
                         }
-                    } finally
+                    } 
+                    finally
                     {
                         _semaphore.Release(); // Release the semaphore after scaling
                     }
-                } catch (Exception ex)
+                } 
+                catch (Exception ex)
                 {
                     // Log errors during scaling
-                    _logger.LogError(ex, "[Error] Scaling failed: {Message}", ex.Message);
+                    _logger.LogError(ex, LogMessages.WorkerScalingFailed, ex.Message);
                 }
             }
         }
@@ -118,20 +119,22 @@ namespace Spark.Libraries.BackgroundServices.Workers
                         // Dequeue a work item and process it
                         var workItem = await _taskQueue.DequeueAsync(cts.Token);
                         await workItem(cts.Token);
-                    } catch (OperationCanceledException)
+                    } 
+                    catch (OperationCanceledException)
                     {
                         break; // Graceful cancellation
-                    } catch (Exception ex)
+                    } 
+                    catch (Exception ex)
                     {
                         // Log errors from task processing
-                        _logger.LogError(ex, "[Worker] Error: {Message}", ex.Message);
+                        _logger.LogError(ex, LogMessages.WorkerError, ex.Message);
                     }
                 }
             }, cts.Token);
 
             // Add the new worker task and its cancellation token to the collection
             _workers.Add((workerTask, cts));
-            _logger.LogInformation("[Worker] Added. Current worker count: {Count}", _workers.Count);
+            _logger.LogInformation(LogMessages.WorkerAdded, _workers.Count);
         }
 
         // Removes a worker from the collection and cancels its task
@@ -143,18 +146,19 @@ namespace Spark.Libraries.BackgroundServices.Workers
                 try
                 {
                     await worker.WorkerTask; // Wait for the worker task to finish
-                } catch (OperationCanceledException)
+                } 
+                catch (OperationCanceledException)
                 {
                     // Ignore cancellation exceptions
                 }
-               _logger.LogInformation("[Worker] Removed. Current worker count: {Count}", _workers.Count);
+                _logger.LogInformation(LogMessages.WorkerRemoved, _workers.Count);
             }
         }
 
         // Gracefully stops the service and ensures all worker tasks are completed
         public override async Task StopAsync(CancellationToken cancellationToken)
         {
-            _logger.LogWarning("[Service] Stopping...");
+            _logger.LogWarning(LogMessages.WorkerServiceStopping);
 
             // Cancel all worker tasks
             foreach (var worker in _workers)
@@ -168,6 +172,4 @@ namespace Spark.Libraries.BackgroundServices.Workers
             await base.StopAsync(cancellationToken);
         }
     }
-
-
 }

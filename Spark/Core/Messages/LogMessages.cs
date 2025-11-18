@@ -56,6 +56,16 @@ namespace Spark.Core.Messages
         public const string LongRunningOperation = "Long running operation detected. Operation: {Operation}, Duration: {Duration}ms";
 
         // Worker/Background Job Logging
-        public const string InitLogMessage = "[WorkerService] Initialized with task queue: {TaskQueueName}";
+        public const string WorkerServiceInitialized = "[WorkerService] Initialized with task queue: {TaskQueueName}";
+        public const string WorkerServiceInitializedWithSettings = "[WorkerService] Initialized with settings: MinWorkers={MinWorkers}, MaxWorkers={MaxWorkers}, ScaleInterval={ScaleInterval} seconds, TaskThresholdToScaleUp={TaskThresholdToScaleUp}, TaskThresholdToScaleDown={TaskThresholdToScaleDown}";
+        public const string WorkerAutoScaleMonitoring = "[AutoScale] Monitoring and scaling workers...";
+        public const string WorkerAutoScaleChecking = "[AutoScale] Checking task demand...";
+        public const string WorkerScaledUp = "[AutoScale] Scaled up workers to {Count}";
+        public const string WorkerScaledDown = "[AutoScale] Scaled down workers to {Count}";
+        public const string WorkerScalingFailed = "[Error] Scaling failed: {Message}";
+        public const string WorkerAdded = "[Worker] Added. Current worker count: {Count}";
+        public const string WorkerRemoved = "[Worker] Removed. Current worker count: {Count}";
+        public const string WorkerError = "[Worker] Error: {Message}";
+        public const string WorkerServiceStopping = "[Service] Stopping...";
     }
 }
