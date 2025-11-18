@@ -3,6 +3,7 @@
     public static class SystemConstant
     {
         public const string HeaderPagination = "x-pagination";
+        public const string SkipHeaderPagination = "x-skip-pagination-header";
         public const string HeaderApiVersion = "api-version";
         public const string CorsPolicyName = "AllowUrl";
 

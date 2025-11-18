@@ -185,7 +185,7 @@ namespace Spark.Libraries.Repositories.Implements
         /// </summary>
         private static IQueryable<T> ApplyOffsetPagination(IQueryable<T> query, Specification<T>? spec)
         {
-            if (spec?.Page.HasValue == true && spec.PageSize.HasValue)
+            if (spec?.Page.HasValue is true && spec.PageSize.HasValue)
             {
                 return query.Paginate(spec.Page.Value, spec.PageSize.Value);
             }

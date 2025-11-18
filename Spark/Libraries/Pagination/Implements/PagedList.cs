@@ -33,8 +33,12 @@ namespace Spark.Libraries.Pagination.Implements
             ? CurrentPage < TotalPages 
             : HasNextPage;
 
+        public object Metadata => Mode == PaginationMode.Offset 
+            ? OffsetMetadata 
+            : CursorMetadata;
+
         // Metadata for offset-based
-        public Metadata Metadata => new Metadata
+        public OffsetMetadata OffsetMetadata => new OffsetMetadata
         {
             TotalCount = TotalItems,
             TotalPages = TotalPages,

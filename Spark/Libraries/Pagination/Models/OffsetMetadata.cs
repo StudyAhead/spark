@@ -3,7 +3,7 @@ namespace Spark.Libraries.Pagination.Models
     /// <summary>
     /// Metadata for offset-based pagination
     /// </summary>
-    public class Metadata
+    public class OffsetMetadata
     {
         /// <summary>
         /// Total number of items across all pages

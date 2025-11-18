@@ -24,7 +24,7 @@ namespace Spark.Libraries.BackgroundServices.Workers
             // Logs
             _logger = logger;
 
-            _logger.LogInformation(MessageLogs.InitLogMessage, typeof(TQueue).Name);
+            _logger.LogInformation(LogMessages.InitLogMessage, typeof(TQueue).Name);
             _logger.LogInformation(
                 "[WorkerService] Initialized with settings: MinWorkers={MinWorkers}, MaxWorkers={MaxWorkers}, ScaleInterval={ScaleInterval} seconds, TaskThresholdToScaleUp={TaskThresholdToScaleUp}, TaskThresholdToScaleDown={TaskThresholdToScaleDown}",
                 _workerSettings.MinWorkerCount,

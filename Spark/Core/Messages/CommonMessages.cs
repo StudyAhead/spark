@@ -1,6 +1,6 @@
 ﻿namespace Spark.Core.Messages
 {
-    public static class MessageCommon
+    public static class CommonMessages
     {
         public const string GetSuccesfully = "Get Succesfully!";
         public const string GetFailed = "Get Failed";
