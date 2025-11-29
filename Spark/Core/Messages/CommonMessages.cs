@@ -25,6 +25,7 @@
 
         public const string ServerError = "Server Error!";
         public const string InvalidStatus = "Invalid Status!";
+        public const string ServiceUnavailable = "Service Unavailable!";
 
         public const string Forbidden = "Forbidden! You do not permission to do this action.";
     }

@@ -139,7 +139,7 @@ namespace Spark.Libraries.Middlewares
             {
                 Status = HttpStatusCode.NotFound,
                 Message = ExceptionMessages.ResourceNotFound,
-                Data = _env.IsDevelopment() ? new { Detail = ex.Message } : null
+                Data = ex.Message
             };
 
             return WriteResponseAsync(context, errorResponse, (int)HttpStatusCode.NotFound);
@@ -159,7 +159,7 @@ namespace Spark.Libraries.Middlewares
             {
                 Status = HttpStatusCode.BadRequest,
                 Message = ExceptionMessages.InvalidOperation,
-                Data = _env.IsDevelopment() ? new { Detail = ex.Message } : null
+                Data = ex.Message
             };
 
             return WriteResponseAsync(context, errorResponse, (int)HttpStatusCode.BadRequest);

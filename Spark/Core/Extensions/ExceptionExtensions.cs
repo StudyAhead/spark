@@ -1,3 +1,4 @@
+using Spark.Core.Messages;
 using System.Net;
 
 namespace Spark.Core.Extensions
@@ -102,6 +103,28 @@ namespace Spark.Core.Extensions
     {
         public BusinessException(string message, object? details = null)
             : base(message, HttpStatusCode.BadRequest, details)
+        {
+        }
+    }
+
+    /// <summary>
+    /// Exception for 503 Service Unavailable
+    /// </summary>
+    public class ServiceUnavailableException : AppException
+    {
+        public ServiceUnavailableException(string message = CommonMessages.ServiceUnavailable)
+            : base(message, HttpStatusCode.ServiceUnavailable)
+        {
+        }
+    }
+
+    /// <summary>
+    /// Exception for 500 Internal Server Error
+    /// </summary>
+    public class ServerErrorException : AppException
+    {
+        public ServerErrorException(string message = CommonMessages.ServerError)
+            : base(message, HttpStatusCode.InternalServerError)
         {
         }
     }
