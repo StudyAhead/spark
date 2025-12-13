@@ -7,10 +7,10 @@
 
 	  <!-- Main Package Information -->
 	  <PackageId>SparkToolkit</PackageId>
-	  <Version>1.1.6</Version>
-	  <AssemblyVersion>1.1.6</AssemblyVersion>
-	  <FileVersion>1.0.1.6</FileVersion>
-	  <PackageVersion>1.1.6</PackageVersion>
+	  <Version>1.1.8</Version>
+	  <AssemblyVersion>1.1.8</AssemblyVersion>
+	  <FileVersion>1.0.1.8</FileVersion>
+	  <PackageVersion>1.1.8</PackageVersion>
 
 	  <!-- Package Metadata -->
 	  <Title>SPARK - Service Pack and Rapid Kit</Title>
@@ -99,6 +99,7 @@
 			<PrivateAssets>all</PrivateAssets>
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
+		<PackageReference Include="Microsoft.Extensions.Caching.StackExchangeRedis" Version="10.0.1" />
 		<PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="9.0.5" />
 		<PackageReference Include="MongoDB.Bson" Version="3.4.0" />
 		<PackageReference Include="MongoDB.Driver" Version="3.4.0" />
@@ -107,7 +108,6 @@
 		<PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="9.0.4" />
 		<PackageReference Include="Polly" Version="8.6.2" />
 		<PackageReference Include="Scalar.AspNetCore" Version="2.4.13" />
-		<PackageReference Include="StackExchange.Redis" Version="2.8.37" />
 		<PackageReference Include="Swashbuckle.AspNetCore" Version="8.1.4" />
 	</ItemGroup>
 

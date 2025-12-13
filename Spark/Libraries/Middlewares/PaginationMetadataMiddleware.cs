@@ -11,21 +11,18 @@ namespace Spark.Libraries.Middlewares
     /// Optimized version with early exits to minimize performance impact.
     /// Supports both direct PagedList and ApiResponse<PagedList<T>> patterns.
     /// </summary>
-    public class PaginationMetadataMiddleware
+    public class PaginationMetadataMiddleware : IMiddleware
     {
-        private readonly RequestDelegate _next;
-
-        public PaginationMetadataMiddleware(RequestDelegate next)
+        public PaginationMetadataMiddleware()
         {
-            _next = next;
         }
 
-        public async Task InvokeAsync(HttpContext context)
+        public async Task InvokeAsync(HttpContext context, RequestDelegate next)
         {
             // ✅ Early exit: Skip if not likely to be paginated response
             if (!ShouldProcess(context))
             {
-                await _next(context);
+                await next(context);
                 return;
             }
 
@@ -38,7 +35,7 @@ namespace Spark.Libraries.Middlewares
             try
             {
                 // Call the next middleware in the pipeline
-                await _next(context);
+                await next(context);
 
                 // Only process successful JSON responses
                 if (context.Response.StatusCode == StatusCodes.Status200OK &&

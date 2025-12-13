@@ -7,6 +7,8 @@
         public int Port { get; set; }
         public string User { get; set; } = null!;
         public string Password { get; set; } = null!;
+        public bool UseSsl { get; set; }
+        public int ConnectTimeout { get; set; }
 
         public string ConnectionString => $"{Host}:{Port},password={Password},user={User}";
     }
