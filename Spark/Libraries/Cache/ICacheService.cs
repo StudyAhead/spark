@@ -26,29 +26,19 @@
         /// <param name="type"></param>
         /// <param name="key"></param>
         /// <param name="value"></param>
+        /// <param name="timeCache"></param>
         /// <returns></returns>
-        Task SetAsync<T>(string type, string key, T value);
+        Task SetAsync<T>(string type, string key, T value, int? timeCache);
 
         /// <summary>
         /// Set cache value by key
         /// </summary>
         /// <typeparam name="T"></typeparam>
-        /// <param name="type"></param>
         /// <param name="key"></param>
         /// <param name="value"></param>
         /// <param name="timeCache"></param>
         /// <returns></returns>
-        Task SetAsync<T>(string type, string key, T value, int timeCache);
-
-        /// <summary>
-        /// Set cache value by key with default cache time
-        /// </summary>
-        /// <typeparam name="T"></typeparam>
-        /// <param name="key"></param>
-        /// <param name="value"></param>
-        /// <param name="timeCache"></param>
-        /// <returns></returns>
-        Task SetAsync<T>(string key, T value, int timeCache);
+        Task SetAsync<T>(string key, T value, int? timeCache);
 
         /// <summary>
         /// Remove cache value by key

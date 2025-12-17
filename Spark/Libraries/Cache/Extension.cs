@@ -1,12 +1,9 @@
-﻿using Confluent.Kafka;
-using Microsoft.AspNetCore.Builder;
-using Microsoft.Extensions.Caching.Distributed;
-using Microsoft.Extensions.Caching.StackExchangeRedis;
+﻿using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Spark.Libraries.Cache.Services;
 using Spark.Libraries.Cache.Settings;
 using StackExchange.Redis;
-using System.Xml.Linq;
 
 namespace Spark.Libraries.Cache
 {
@@ -20,32 +17,35 @@ namespace Spark.Libraries.Cache
             {
                 foreach (var redisSetting in redisSettings)
                 {
-                    builder.Services.AddKeyedSingleton<IDistributedCache>(redisSetting.ClientName, (sp, key) =>
+                    var option = new ConfigurationOptions
                     {
-                        var option = new ConfigurationOptions
-                        {
-                            ClientName = redisSetting.ClientName,
-                            EndPoints = { { redisSetting.Host, redisSetting.Port } },
-                            User = redisSetting.User,
-                            Password = redisSetting.Password,
-                            AbortOnConnectFail = false,
-                            Ssl = redisSetting.UseSsl,
-                            ConnectTimeout = redisSetting.ConnectTimeout,
-                            IncludeDetailInExceptions = true
-                        };
-                        var cacheOption = new RedisCacheOptions()
-                        {
-                            ConfigurationOptions = option,
-                            InstanceName = redisSetting.ClientName
-                        };
-                        return new RedisCache(cacheOption);
-                    });
+                        ClientName = redisSetting.ClientName,
+                        EndPoints = { { redisSetting.Host, redisSetting.Port } },
+                        User = redisSetting.User,
+                        Password = redisSetting.Password,
+                        AbortOnConnectFail = false,
+                        Ssl = redisSetting.UseSsl,
+                        ConnectTimeout = redisSetting.ConnectTimeout,
+                        IncludeDetailInExceptions = true
+                    };
+
+                    // Register IConnectionMultiplexer (Singleton - Use generally connection)
+                    builder.Services.AddKeyedSingleton<IConnectionMultiplexer>(
+                        redisSetting.ClientName,
+                        (sp, key) => ConnectionMultiplexer.Connect(option)
+                    );
+
+                    // Register ICacheService (Scoped - inject by request)
+                    builder.Services.AddKeyedScoped<ICacheService>(
+                    redisSetting.ClientName,
+                    (sp, key) => new CacheService(
+                        sp.GetRequiredKeyedService<IConnectionMultiplexer>(key)));
                 }
 
                 // Default cache
                 var defaultInstance = redisSettings.FirstOrDefault();
-                builder.Services.AddSingleton<IDistributedCache>(sp =>
-                    sp.GetRequiredKeyedService<IDistributedCache>(defaultInstance));
+                builder.Services.AddScoped<ICacheService>(sp =>
+                    sp.GetRequiredKeyedService<ICacheService>(defaultInstance));
             }
         }
     }

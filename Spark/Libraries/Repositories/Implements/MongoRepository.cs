@@ -81,21 +81,20 @@ namespace Spark.Libraries.Repositories.Implements
             }
             else
             {
-                // Offset: Get count first (MongoDB doesn't have efficient COUNT in aggregation)
-                // For offset, we fetch all and count in-memory (MongoDB limitation)
+                var countFilter = spec?.Criteria != null
+                    ? new ExpressionFilterDefinition<T>(spec.Criteria)
+                    : FilterDefinition<T>.Empty;
+
+                var count = await _collection.CountDocumentsAsync(countFilter, cancellationToken: cancellationToken);
+
                 var paginatedPipeline = ApplyOffsetPagination(basePipeline, spec);
                 var items = await paginatedPipeline.ToListAsync(cancellationToken);
-                
-                // For MongoDB, we need to count before pagination for accuracy
-                var countPipeline = BuildPipeline(_collection.Aggregate(new AggregateOptions()), spec, includePagination: false);
-                var allItems = await countPipeline.ToListAsync(cancellationToken);
-                var count = allItems.Count;
 
                 return new PagedList<T>(
-                    items, 
-                    count, 
-                    spec?.Page ?? 1, 
-                    spec?.PageSize ?? count);
+                    items,
+                    (int)count,
+                    spec?.Page ?? 1,
+                    spec?.PageSize ?? items.Count);
             }
         }
 

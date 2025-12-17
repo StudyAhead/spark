@@ -7,10 +7,10 @@
 
 	  <!-- Main Package Information -->
 	  <PackageId>SparkToolkit</PackageId>
-	  <Version>1.1.8</Version>
-	  <AssemblyVersion>1.1.8</AssemblyVersion>
-	  <FileVersion>1.0.1.8</FileVersion>
-	  <PackageVersion>1.1.8</PackageVersion>
+	  <Version>1.1.9</Version>
+	  <AssemblyVersion>1.1.9</AssemblyVersion>
+	  <FileVersion>1.0.1.9</FileVersion>
+	  <PackageVersion>1.1.9</PackageVersion>
 
 	  <!-- Package Metadata -->
 	  <Title>SPARK - Service Pack and Rapid Kit</Title>
@@ -103,8 +103,6 @@
 		<PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="9.0.5" />
 		<PackageReference Include="MongoDB.Bson" Version="3.4.0" />
 		<PackageReference Include="MongoDB.Driver" Version="3.4.0" />
-		<PackageReference Include="MongoDB.Driver.Core" Version="2.30.0" />
-		<PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
 		<PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="9.0.4" />
 		<PackageReference Include="Polly" Version="8.6.2" />
 		<PackageReference Include="Scalar.AspNetCore" Version="2.4.13" />

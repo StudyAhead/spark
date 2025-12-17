@@ -1,5 +1,5 @@
-﻿using Newtonsoft.Json;
-using StackExchange.Redis;
+﻿using StackExchange.Redis;
+using System.Text.Json;
 
 namespace Spark.Libraries.Cache.Services
 {
@@ -8,11 +8,12 @@ namespace Spark.Libraries.Cache.Services
         private readonly IDatabase _cache;
         private const int _defaultCacheTime = 60; // Default cache time in minutes
 
-        private readonly JsonSerializerSettings jsonOpt = new()
+        private static readonly JsonSerializerOptions jsonOpt = new()
         {
-            ReferenceLoopHandling = ReferenceLoopHandling.Ignore,
+            ReferenceHandler = System.Text.Json.Serialization.ReferenceHandler.IgnoreCycles,
+            DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull,
+            WriteIndented = false
         };
-
 
         public CacheService(IConnectionMultiplexer connectionMultiplexer)
         {
@@ -26,7 +27,7 @@ namespace Spark.Libraries.Cache.Services
             // If cache has value, return cache data
             if (!cacheValue.IsNullOrEmpty)
             {
-                return JsonConvert.DeserializeObject<T>(cacheValue!)!;
+                return JsonSerializer.Deserialize<T>(cacheValue!)!;
             }
 
             return default!;
@@ -41,7 +42,7 @@ namespace Spark.Libraries.Cache.Services
             // If cache has value, return cache data
             if (!cacheValue.IsNullOrEmpty)
             {
-                return JsonConvert.DeserializeObject<T>(cacheValue!)!;
+                return JsonSerializer.Deserialize<T>(cacheValue!)!;
             }
 
             return default!;
@@ -59,64 +60,54 @@ namespace Spark.Libraries.Cache.Services
             await _cache.KeyDeleteAsync(fullKey);
         }
 
-        public async Task SetAsync<T>(string key, T value)
-        {
-
-            await _cache.StringSetAsync(key, JsonConvert.SerializeObject(value, jsonOpt), TimeSpan.FromMinutes(_defaultCacheTime));
-
-        }
-
-        public async Task SetAsync<T>(string type, string key, T value)
+        public async Task SetAsync<T>(string type, string key, T value, int? timeCache)
         {
             var fullKey = $"{type}:{key}";
+            var expireTime = timeCache ?? _defaultCacheTime;
+            var json = JsonSerializer.Serialize(value, jsonOpt);
 
-            await _cache.StringSetAsync(fullKey, JsonConvert.SerializeObject(value, jsonOpt), TimeSpan.FromMinutes(_defaultCacheTime));
-
-        }
-
-        public async Task SetAsync<T>(string type, string key, T value, int timeCache)
-        {
-            var fullKey = $"{type}:{key}";
-
-            await _cache.StringSetAsync(fullKey, JsonConvert.SerializeObject(value, jsonOpt), TimeSpan.FromMinutes(timeCache));
+            await _cache.StringSetAsync(fullKey, json, TimeSpan.FromMinutes(expireTime));
 
         }
 
-        public async Task SetAsync<T>(string key, T value, int timeCache)
+        public async Task SetAsync<T>(string key, T value, int? timeCache)
         {
-            await _cache.StringSetAsync(key, JsonConvert.SerializeObject(value, jsonOpt), TimeSpan.FromMinutes(timeCache));
+            var expireTime = timeCache ?? _defaultCacheTime;
+            var json = JsonSerializer.Serialize(value, jsonOpt);
+
+            await _cache.StringSetAsync(key, json, TimeSpan.FromMinutes(expireTime));
         }
 
         public async Task RemoveTypeAsync(string type)
         {
-            var keys = await ScanKeysByPrefixAsync(type);
-
-            const int batchSize = 20;
-
-            foreach (var batch in keys.Chunk(batchSize))
-            {
-                await _cache.KeyDeleteAsync(batch.ToArray());
-            }
-        }
-
-
-        private async Task<IEnumerable<RedisKey>> ScanKeysByPrefixAsync(string prefix)
-        {
-            var endpoints = _cache.Multiplexer.GetEndPoints();
-            var server = _cache.Multiplexer.GetServer(endpoints.First());
-
             var keys = new List<RedisKey>();
 
-            // pattern format: "type:*"
-            var pattern = $"{prefix}:*";
-
-            await foreach (var key in server.KeysAsync(pattern: pattern))
+            await foreach (var key in ScanKeysAsync($"{type}:*"))
             {
                 keys.Add(key);
+                if (keys.Count >= 100)
+                {
+                    await _cache.KeyDeleteAsync([.. keys]);
+                    keys.Clear();
+                }
             }
 
-            return keys;
+            if (keys.Count > 0)
+                await _cache.KeyDeleteAsync([.. keys]);
         }
 
+        private async IAsyncEnumerable<RedisKey> ScanKeysAsync(string pattern)
+        {
+            var endPoint = _cache.Multiplexer.GetEndPoints().FirstOrDefault();
+            
+            if(endPoint == null)
+            {
+                throw new NotImplementedException();
+            }
+
+            var server = _cache.Multiplexer.GetServer(endPoint);
+            await foreach (var key in server.KeysAsync(pattern: pattern))
+                yield return key;
+        }
     }
 }
