@@ -7,10 +7,10 @@
 
 	  <!-- Main Package Information -->
 	  <PackageId>SparkToolkit</PackageId>
-	  <Version>1.7</Version>
-	  <AssemblyVersion>1.7</AssemblyVersion>
-	  <FileVersion>1.7</FileVersion>
-	  <PackageVersion>1.7</PackageVersion>
+	  <Version>1.1.8</Version>
+	  <AssemblyVersion>1.1.8</AssemblyVersion>
+	  <FileVersion>1.1.8</FileVersion>
+	  <PackageVersion>1.1.8</PackageVersion>
 
 	  <!-- Package Metadata -->
 	  <Title>SPARK - Service Pack and Rapid Kit</Title>

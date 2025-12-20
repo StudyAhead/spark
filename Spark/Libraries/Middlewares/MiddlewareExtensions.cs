@@ -9,14 +9,6 @@ namespace Spark.Libraries.Middlewares
     public static class MiddlewareExtensions
     {
         /// <summary>
-        /// Add pagination metadata middleware to automatically serialize pagination metadata to response header
-        /// </summary>
-        public static IApplicationBuilder UsePaginationMetadata(this IApplicationBuilder app)
-        {
-            return app.UseMiddleware<PaginationMetadataMiddleware>();
-        }
-
-        /// <summary>
         /// Add global exception handler middleware for consistent error handling
         /// </summary>
         /// <remarks>
@@ -47,7 +39,6 @@ namespace Spark.Libraries.Middlewares
         public static IServiceCollection AddMiddlewares(this IServiceCollection services)
         {
             services.AddTransient<GlobalException>();
-            services.AddTransient<PaginationMetadataMiddleware>();
             
             return services;
         }

@@ -1,3 +1,5 @@
+using System.Text.Json;
+
 namespace Spark.Libraries.Pagination.Models
 {
     /// <summary>
@@ -24,5 +26,10 @@ namespace Spark.Libraries.Pagination.Models
         /// Total number of pages
         /// </summary>
         public int TotalPages { get; set; }
+
+        public override string ToString()
+        {
+            return JsonSerializer.Serialize(this);
+        }
     }
 }

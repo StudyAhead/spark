@@ -1,3 +1,5 @@
+using System.Text.Json;
+
 namespace Spark.Libraries.Pagination.Models
 {
     /// <summary>
@@ -39,5 +41,10 @@ namespace Spark.Libraries.Pagination.Models
         /// Number of items in the current page
         /// </summary>
         public int Count { get; set; }
+
+        public override string ToString()
+        {
+            return JsonSerializer.Serialize(this);
+        }
     }
 }

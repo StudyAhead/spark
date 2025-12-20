@@ -78,6 +78,28 @@
         Task RemoveAsync(string type, string key);
 
         /// <summary>
+        /// Remove multiple cache keys at once (optimized batch operation)
+        /// </summary>
+        /// <param name="keys">Collection of keys to remove</param>
+        /// <returns>Number of keys that were removed</returns>
+        Task<long> RemoveAsync(IEnumerable<string> keys);
+
+        /// <summary>
+        /// Remove multiple cache keys with type prefix at once (optimized batch operation)
+        /// </summary>
+        /// <param name="type">Type prefix for the keys</param>
+        /// <param name="keys">Collection of keys to remove (without type prefix)</param>
+        /// <returns>Number of keys that were removed</returns>
+        Task<long> RemoveAsync(string type, IEnumerable<string> keys);
+
+        /// <summary>
+        /// Remove cache keys matching a pattern (supports wildcards like user:* or *:active)
+        /// </summary>
+        /// <param name="pattern">Pattern to match keys (e.g., "user:*", "*:session", "temp:*:data")</param>
+        /// <returns>Number of keys that were removed</returns>
+        Task<long> RemoveByPatternAsync(string pattern);
+
+        /// <summary>
         /// Remove cache value by type
         /// </summary>
         /// <param name="type"></param>

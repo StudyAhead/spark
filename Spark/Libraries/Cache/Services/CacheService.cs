@@ -88,6 +88,67 @@ namespace Spark.Libraries.Cache.Services
             await _cache.KeyDeleteAsync(fullKey);
         }
 
+        public async Task<long> RemoveAsync(IEnumerable<string> keys)
+        {
+            if (keys == null || !keys.Any())
+            {
+                return 0;
+            }
+
+            var redisKeys = keys.Select(k => (RedisKey)k).ToArray();
+
+            if (redisKeys.Length == 0)
+            {
+                return 0;
+            }
+
+            // Redis KeyDeleteAsync supports array of keys - very efficient
+            // Returns the number of keys that were removed
+            return await _cache.KeyDeleteAsync(redisKeys);
+        }
+
+        public async Task<long> RemoveAsync(string type, IEnumerable<string> keys)
+        {
+            if (keys == null || !keys.Any())
+            {
+                return 0;
+            }
+
+            var redisKeys = keys.Select(k => (RedisKey)$"{type}:{k}").ToArray();
+
+            if (redisKeys.Length == 0)
+            {
+                return 0;
+            }
+
+            return await _cache.KeyDeleteAsync(redisKeys);
+        }
+
+        public async Task<long> RemoveByPatternAsync(string pattern)
+        {
+            var keys = new List<RedisKey>();
+            long totalDeleted = 0;
+
+            await foreach (var key in ScanKeysAsync(pattern))
+            {
+                keys.Add(key);
+                
+                // Delete in batches of 1000 keys for optimal performance
+                if (keys.Count >= 1000)
+                {
+                    totalDeleted += await _cache.KeyDeleteAsync([.. keys]);
+                    keys.Clear();
+                }
+            }
+
+            if (keys.Count > 0)
+            {
+                totalDeleted += await _cache.KeyDeleteAsync([.. keys]);
+            }
+
+            return totalDeleted;
+        }
+
         public async Task SetAsync<T>(string type, string key, T value, int? timeCache)
         {
             var fullKey = $"{type}:{key}";
