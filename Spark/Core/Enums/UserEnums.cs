@@ -2,7 +2,8 @@
 {
     public enum UserRole
     {
-        Admin = 1,
-        Learner = 2
+        Annonymous = 1,
+        Admin = 2,
+        User = 3,
     }
 }

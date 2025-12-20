@@ -13,7 +13,7 @@ namespace Spark.Libraries.Cache
         {
             var redisSettings = builder.Configuration.GetSection(nameof(RedisSetting)).Get<RedisSetting[]>();
 
-            if(redisSettings is not null)
+            if(redisSettings is not null && redisSettings.Length > 0)
             {
                 foreach (var redisSetting in redisSettings)
                 {
@@ -29,23 +29,27 @@ namespace Spark.Libraries.Cache
                         IncludeDetailInExceptions = true
                     };
 
-                    // Register IConnectionMultiplexer (Singleton - Use generally connection)
+                    // Register IConnectionMultiplexer (Singleton)
                     builder.Services.AddKeyedSingleton<IConnectionMultiplexer>(
                         redisSetting.ClientName,
                         (sp, key) => ConnectionMultiplexer.Connect(option)
                     );
 
-                    // Register ICacheService (Scoped - inject by request)
-                    builder.Services.AddKeyedScoped<ICacheService>(
+                    // Register ICacheService (Singleton - thread-safe for Redis)
+                    builder.Services.AddKeyedSingleton<ICacheService>(
                     redisSetting.ClientName,
                     (sp, key) => new CacheService(
                         sp.GetRequiredKeyedService<IConnectionMultiplexer>(key)));
                 }
 
                 // Default cache
-                var defaultInstance = redisSettings.FirstOrDefault();
-                builder.Services.AddScoped<ICacheService>(sp =>
-                    sp.GetRequiredKeyedService<ICacheService>(defaultInstance));
+                var defaultClientName = redisSettings[0].ClientName;
+                
+                builder.Services.AddSingleton<IConnectionMultiplexer>(sp =>
+                    sp.GetRequiredKeyedService<IConnectionMultiplexer>(defaultClientName));
+
+                builder.Services.AddSingleton<ICacheService>(sp =>
+                    sp.GetRequiredKeyedService<ICacheService>(defaultClientName));
             }
         }
     }

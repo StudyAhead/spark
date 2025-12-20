@@ -2,6 +2,8 @@
 {
     public static class DateTimeExtensions
     {
+        public static string TimeZoneId { get; set; } = "SE Asia Standard Time";
+
         /// <summary>
 		/// Gets the current date and time in the Vietnam time zone.
 		/// </summary>
@@ -12,7 +14,7 @@
             DateTime serverTime = DateTime.UtcNow;
 
             // Find the time zone information for Vietnam.
-            TimeZoneInfo vietnamTimeZone = TimeZoneInfo.FindSystemTimeZoneById("SE Asia Standard Time");
+            TimeZoneInfo vietnamTimeZone = TimeZoneInfo.FindSystemTimeZoneById(TimeZoneId);
 
             // Convert the server time to Vietnam time.
             DateTime vietnamTime = TimeZoneInfo.ConvertTimeFromUtc(serverTime, vietnamTimeZone);
@@ -22,7 +24,7 @@
 
         public static string GetValueDateTimeRegion(this DateTime _)
         {
-            var timeZoneById = TimeZoneInfo.FindSystemTimeZoneById("SE Asia Standard Time");
+            var timeZoneById = TimeZoneInfo.FindSystemTimeZoneById(TimeZoneId);
             var timeNow = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, timeZoneById);
 
             return timeNow.ToString("yyyyMMddHHmmss");
@@ -38,7 +40,7 @@
             DateTime serverTime = DateTime.UtcNow;
 
             // Find the time zone information for Vietnam.
-            TimeZoneInfo vietnamTimeZone = TimeZoneInfo.FindSystemTimeZoneById("SE Asia Standard Time");
+            TimeZoneInfo vietnamTimeZone = TimeZoneInfo.FindSystemTimeZoneById(TimeZoneId);
 
             // Convert the server time to Vietnam time.
             DateTime vietnamTime = TimeZoneInfo.ConvertTimeFromUtc(serverTime, vietnamTimeZone);

@@ -6,7 +6,7 @@ namespace Spark.Libraries.Cache.Services
     public class CacheService : ICacheService
     {
         private readonly IDatabase _cache;
-        private const int _defaultCacheTime = 60; // Default cache time in minutes
+        public static int DefaultCacheTime { get; set; } = 60; // Default cache time in minutes
 
         private static readonly JsonSerializerOptions jsonOpt = new()
         {
@@ -48,6 +48,34 @@ namespace Spark.Libraries.Cache.Services
             return default!;
         }
 
+        public async Task<IEnumerable<T>> GetAsync<T>(IEnumerable<string> keys)
+        {
+            var redisKeys = keys.Select(k => (RedisKey)k).ToArray();
+
+            if (redisKeys.Length == 0)
+            {
+                return Enumerable.Empty<T>();
+            }
+
+            var cacheValues = await _cache.StringGetAsync(redisKeys);
+
+            var results = new List<T>(cacheValues.Length);
+
+            foreach(var cacheValue in cacheValues)
+            {
+                if(!cacheValue.IsNullOrEmpty)
+                {
+                    var item = JsonSerializer.Deserialize<T>(cacheValue!, jsonOpt);
+                    if(item is not null)
+                    {
+                        results.Add(item);
+                    }
+                }
+            }
+
+            return results;
+        }
+
         public async Task RemoveAsync(string key)
         {
             await _cache.KeyDeleteAsync(key);
@@ -63,19 +91,89 @@ namespace Spark.Libraries.Cache.Services
         public async Task SetAsync<T>(string type, string key, T value, int? timeCache)
         {
             var fullKey = $"{type}:{key}";
-            var expireTime = timeCache ?? _defaultCacheTime;
+            var expireTime = GetExpireTime(timeCache);
             var json = JsonSerializer.Serialize(value, jsonOpt);
 
-            await _cache.StringSetAsync(fullKey, json, TimeSpan.FromMinutes(expireTime));
+            await _cache.StringSetAsync(fullKey, json, expireTime);
 
         }
 
         public async Task SetAsync<T>(string key, T value, int? timeCache)
         {
-            var expireTime = timeCache ?? _defaultCacheTime;
+            var expireTime = GetExpireTime(timeCache);
             var json = JsonSerializer.Serialize(value, jsonOpt);
 
-            await _cache.StringSetAsync(key, json, TimeSpan.FromMinutes(expireTime));
+            await _cache.StringSetAsync(key, json, expireTime);
+        }
+
+        public async Task SetAsync<T>(Dictionary<string, T> keyValuePairs, string? type, int? timeCache)
+        {
+            if (keyValuePairs == null || keyValuePairs.Count == 0)
+            {
+                return;
+            }
+
+            var expireTime = GetExpireTime(timeCache);
+
+            // Với số lượng nhỏ (< 10), dùng batch đơn giản
+            if (keyValuePairs.Count < 10)
+            {
+                await SetBatchAsync(keyValuePairs, type, expireTime);
+            }
+            else
+            {
+                await SetChunkingAsync(keyValuePairs, type, expireTime);
+            }
+        }
+
+        private async Task SetBatchAsync<T>(Dictionary<string, T> keyValuePairs, string? type, TimeSpan? expireTime)
+        {
+            var batch = _cache.CreateBatch();
+            var tasks = new List<Task>(keyValuePairs.Count);
+
+            foreach (var kvp in keyValuePairs)
+            {
+                var json = JsonSerializer.Serialize(kvp.Value, jsonOpt);
+                var fullKey = type != null ? $"{type}:{kvp.Key}" : kvp.Key;
+                tasks.Add(batch.StringSetAsync(fullKey, json, expireTime));
+            }
+
+            batch.Execute();
+            await Task.WhenAll(tasks);
+        }
+
+        private async Task SetChunkingAsync<T>(Dictionary<string, T> keyValuePairs, string? type, TimeSpan? expireTime)
+        {
+            const int batchSize = 100;
+            var chunks = keyValuePairs.Chunk(batchSize);
+
+            foreach (var chunk in chunks)
+            {
+                var batch = _cache.CreateBatch();
+                var tasks = new List<Task>(chunk.Length);
+
+                foreach (var kvp in chunk)
+                {
+                    var json = JsonSerializer.Serialize(kvp.Value, jsonOpt);
+                    var fullKey = type != null ? $"{type}:{kvp.Key}" : kvp.Key;
+                    tasks.Add(batch.StringSetAsync(fullKey, json, expireTime));
+                }
+
+                batch.Execute();
+                await Task.WhenAll(tasks);
+            }
+        }
+
+        public TimeSpan? GetExpireTime(int? timeCache)
+        {
+            // If timeCache is 0, cache indefinitely (no expiration)
+            if (timeCache == 0)
+            {
+                return null;
+            }
+
+            // If timeCache is null, use default cache time, otherwise use the specified time
+            return TimeSpan.FromMinutes(timeCache ?? DefaultCacheTime);
         }
 
         public async Task RemoveTypeAsync(string type)
