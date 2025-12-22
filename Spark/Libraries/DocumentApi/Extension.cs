@@ -1,12 +1,13 @@
 ﻿using Microsoft.AspNetCore.Builder;
 using Microsoft.OpenApi.Models;
 using Scalar.AspNetCore;
+using Swashbuckle.AspNetCore.Swagger;
 
 namespace Spark.Libraries.DocumentApi
 {
     public static class ScalarConfig
     {
-        public static void UseScalar(this WebApplication app)
+        public static void UseScalar(this WebApplication app, Action<ScalarOptions>? scalarOption = null, Action<SwaggerOptions>? swaggerOption = null)
         {
             app.UseSwagger(options =>
             {
@@ -15,11 +16,13 @@ namespace Spark.Libraries.DocumentApi
                 {
                     swagger.Servers.Add(new OpenApiServer { Url = $"{httpReq.Scheme}://{httpReq.Host.Value}" });
                 });
+                swaggerOption?.Invoke(options);
             });
 
             app.MapScalarApiReference(options =>
             {
                 options.EndpointPathPrefix = "/scalar/{documentName}";
+                scalarOption?.Invoke(options);
             });
         }
     }
