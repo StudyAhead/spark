@@ -126,7 +126,7 @@ namespace Spark.Libraries.Repositories.Implements
                 var count = await baseQuery.CountAsync(cancellationToken);
                 var paginatedQuery = ApplyOffsetPagination(baseQuery, spec as Specification<T>);
                 var items = await paginatedQuery
-                    .Select(spec.Selector)
+                    .Select(spec!.Selector)
                     .ToListAsync(cancellationToken);
                 
                 return new PagedList<TResult>(

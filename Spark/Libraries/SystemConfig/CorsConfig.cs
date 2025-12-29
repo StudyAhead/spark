@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Builder;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Spark.Core.Constants;
@@ -10,19 +11,23 @@ namespace Spark.Libraries.Configurations
     {
         public static void AddCors(this WebApplicationBuilder builder)
         {
-            var origins = ConstantExtension.GetUrls(typeof(HostConstant.LocalHost));
-
-            if (builder.Environment.IsProduction())
+            var configuration = builder.Configuration;
+            var allowedOrigins = configuration.GetSection("Cors:AllowedOrigins").Get<string[]>();
+            if (allowedOrigins == null || allowedOrigins.Length == 0)
             {
-                origins = ConstantExtension.GetUrls(typeof(HostConstant.Production));
+                allowedOrigins = ConstantExtension.GetUrls(typeof(HostConstant.LocalHost));
+                if (builder.Environment.IsProduction())
+                {
+                    allowedOrigins = ConstantExtension.GetUrls(typeof(HostConstant.Production));
+                }
             }
 
             builder.Services.AddCors(options =>
             {
                 options.AddPolicy(SystemConstant.CorsPolicyName, policy =>
-                  policy.WithOrigins(origins)
-                        .AllowAnyHeader()
-                        .AllowAnyMethod()
+                    policy.WithOrigins(allowedOrigins)
+                          .AllowAnyHeader()
+                          .AllowAnyMethod()
                 );
             });
         }

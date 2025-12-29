@@ -10,6 +10,6 @@
         public bool UseSsl { get; set; }
         public int ConnectTimeout { get; set; }
 
-        public string ConnectionString => $"{Host}:{Port},password={Password},user={User}";
+        public string ConnectionString => $"{Host}:{Port},password={Password},ssl={UseSsl},abortConnect=false";
     }
 }
