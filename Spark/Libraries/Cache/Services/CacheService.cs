@@ -27,7 +27,7 @@ namespace Spark.Libraries.Cache.Services
             // If cache has value, return cache data
             if (!cacheValue.IsNullOrEmpty)
             {
-                return JsonSerializer.Deserialize<T>(cacheValue!)!;
+                return JsonSerializer.Deserialize<T>(cacheValue.ToString()!, jsonOpt)!;
             }
 
             return default!;
@@ -42,7 +42,7 @@ namespace Spark.Libraries.Cache.Services
             // If cache has value, return cache data
             if (!cacheValue.IsNullOrEmpty)
             {
-                return JsonSerializer.Deserialize<T>(cacheValue!)!;
+                return JsonSerializer.Deserialize<T>(cacheValue.ToString(), jsonOpt)!;
             }
 
             return default!;
@@ -65,7 +65,7 @@ namespace Spark.Libraries.Cache.Services
             {
                 if(!cacheValue.IsNullOrEmpty)
                 {
-                    var item = JsonSerializer.Deserialize<T>(cacheValue!, jsonOpt);
+                    var item = JsonSerializer.Deserialize<T>(cacheValue.ToString()!, jsonOpt);
                     if(item is not null)
                     {
                         results.Add(item);
