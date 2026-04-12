@@ -12,16 +12,11 @@ namespace Spark.Libraries.EntityFramework.BaseConfig
             builder.Property(e => e.CreatedAt)
                     .HasColumnType("timestamp with time zone")
                     .HasDefaultValueSql("CURRENT_TIMESTAMP")
-                    .HasColumnName("CreatedAt");
+                    .HasColumnName("createdAt");
 
             builder.Property(e => e.UpdatedAt)
                 .HasColumnType("timestamp with time zone")
-                .HasColumnName("UpdatedAt");
-
-            builder.Property(e => e.Version)
-                .HasDefaultValueSql("gen_random_uuid()")
-                .HasColumnName("Version")
-                .IsConcurrencyToken();
+                .HasColumnName("updatedAt");
 
             builder.Property(e => e.Version)
                 .HasColumnName("xmin")
