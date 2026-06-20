@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Concurrent;
 using System.Globalization;
 using System.Linq.Expressions;
@@ -36,6 +36,10 @@ namespace Spark.Libraries.Cache.Helpers
 
             if (!string.IsNullOrWhiteSpace(prefix) && !string.IsNullOrWhiteSpace(scope))
             {
+                if (string.Equals(prefix, scope, StringComparison.OrdinalIgnoreCase))
+                {
+                    return $"{prefix}:{hash128}";
+                }
                 return $"{prefix}:{scope}:{hash128}";
             }
                 

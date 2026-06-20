@@ -1,5 +1,7 @@
 using Spark.Libraries.Pagination.Models;
+using Spark.Libraries.Pagination.Converters;
 using System.Collections;
+using System.Text.Json.Serialization;
 
 namespace Spark.Libraries.Pagination.Implements
 {
@@ -7,6 +9,7 @@ namespace Spark.Libraries.Pagination.Implements
     /// Unified pagination list supporting both offset-based and cursor-based pagination
     /// </summary>
     /// <typeparam name="T">The type of items in the paged result</typeparam>
+    [JsonConverter(typeof(PagedListJsonConverterFactory))]
     public partial class PagedList<T> : IPagedList<T> where T : class
     {
         public IEnumerable<T> Items { get; init; }
