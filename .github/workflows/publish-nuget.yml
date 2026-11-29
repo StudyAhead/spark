@@ -1,0 +1,172 @@
+name: Publish SPARK to NuGet.org
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to publish (leave empty to use <Version> from Spark/Spark.csproj, e.g. 2.0.0 or 2.1.0-beta.1)'
+        required: false
+        type: string
+        default: ''
+      dry_run:
+        description: 'Build & pack only (skip pushing to NuGet.org)'
+        required: false
+        type: boolean
+        default: false
+      create_release:
+        description: 'Create GitHub Release & tag v<version> after publishing'
+        required: false
+        type: boolean
+        default: false
+
+concurrency:
+  group: publish-spark-nuget
+  cancel-in-progress: false
+
+jobs:
+  publish-nuget:
+    name: Build, Pack & Push to NuGet.org
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+
+    env:
+      PROJECT_PATH: Spark/Spark.csproj
+      OUTPUT_DIR: ./nupkg
+
+    steps:
+      - name: Validate NUGET_API_KEY secret
+        if: ${{ !inputs.dry_run }}
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+        run: |
+          if [ -z "$NUGET_API_KEY" ]; then
+            echo "::error::Missing repository secret NUGET_API_KEY. Add it under Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Resolve package metadata
+        id: meta
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          PACKAGE_ID=$(dotnet msbuild "$PROJECT_PATH" -getProperty:PackageId | tr -d '\r\n' | xargs)
+          CSPROJ_VERSION=$(dotnet msbuild "$PROJECT_PATH" -getProperty:Version | tr -d '\r\n' | xargs)
+          TRIMMED_INPUT=$(echo "$INPUT_VERSION" | xargs)
+
+          RAW_VERSION="${TRIMMED_INPUT:-$CSPROJ_VERSION}"
+          VERSION="${RAW_VERSION#v}"
+          VERSION="${VERSION#V}"
+
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Invalid semantic version '$VERSION'. Expected format like 2.0.0 or 2.1.0-beta.1."
+            exit 1
+          fi
+
+          NUMERIC_VERSION="${VERSION%%-*}"
+          IS_PRERELEASE="false"
+          if [[ "$VERSION" == *-* ]]; then
+            IS_PRERELEASE="true"
+          fi
+
+          echo "package_id=$PACKAGE_ID" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "numeric_version=$NUMERIC_VERSION" >> "$GITHUB_OUTPUT"
+          echo "is_prerelease=$IS_PRERELEASE" >> "$GITHUB_OUTPUT"
+
+          echo "Resolved PackageId: $PACKAGE_ID"
+          echo "Resolved Version: $VERSION (Assembly/File: ${NUMERIC_VERSION}.0, Prerelease: $IS_PRERELEASE)"
+
+      - name: Restore dependencies
+        run: dotnet restore "$PROJECT_PATH"
+
+      - name: Build (Release)
+        run: |
+          dotnet build "$PROJECT_PATH" \
+            --configuration Release \
+            --no-restore \
+            -p:GeneratePackageOnBuild=false \
+            -p:Version="${{ steps.meta.outputs.version }}" \
+            -p:PackageVersion="${{ steps.meta.outputs.version }}" \
+            -p:AssemblyVersion="${{ steps.meta.outputs.numeric_version }}.0" \
+            -p:FileVersion="${{ steps.meta.outputs.numeric_version }}.0"
+
+      - name: Pack NuGet package
+        run: |
+          dotnet pack "$PROJECT_PATH" \
+            --configuration Release \
+            --no-build \
+            --output "$OUTPUT_DIR" \
+            -p:Version="${{ steps.meta.outputs.version }}" \
+            -p:PackageVersion="${{ steps.meta.outputs.version }}" \
+            -p:AssemblyVersion="${{ steps.meta.outputs.numeric_version }}.0" \
+            -p:FileVersion="${{ steps.meta.outputs.numeric_version }}.0"
+
+          echo "Generated packages:"
+          ls -lh "$OUTPUT_DIR"
+
+      - name: Upload package artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.meta.outputs.package_id }}-${{ steps.meta.outputs.version }}
+          path: ${{ env.OUTPUT_DIR }}/*
+          retention-days: 14
+
+      - name: Push to NuGet.org
+        if: ${{ !inputs.dry_run }}
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+        run: |
+          dotnet nuget push "${OUTPUT_DIR}/*.nupkg" \
+            --api-key "$NUGET_API_KEY" \
+            --source https://api.nuget.org/v3/index.json \
+            --skip-duplicate
+
+      - name: Create GitHub Release
+        if: ${{ !inputs.dry_run && inputs.create_release }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG_NAME: v${{ steps.meta.outputs.version }}
+        run: |
+          if gh release view "$TAG_NAME" >/dev/null 2>&1; then
+            echo "Release $TAG_NAME already exists, skipping creation."
+          else
+            PRERELEASE_FLAG=""
+            if [ "${{ steps.meta.outputs.is_prerelease }}" = "true" ]; then
+              PRERELEASE_FLAG="--prerelease"
+            fi
+
+            gh release create "$TAG_NAME" "${OUTPUT_DIR}"/* \
+              --target "${{ github.sha }}" \
+              --title "${{ steps.meta.outputs.package_id }} ${TAG_NAME}" \
+              --generate-notes \
+              $PRERELEASE_FLAG
+          fi
+
+      - name: Write job summary
+        run: |
+          {
+            echo "## ${{ steps.meta.outputs.package_id }} \`${{ steps.meta.outputs.version }}\`"
+            echo ""
+            echo "| Field | Value |"
+            echo "|---|---|"
+            echo "| Package ID | \`${{ steps.meta.outputs.package_id }}\` |"
+            echo "| Version | \`${{ steps.meta.outputs.version }}\` |"
+            echo "| Dry Run | \`${{ inputs.dry_run }}\` |"
+            echo "| Branch | \`${{ github.ref_name }}\` |"
+            echo ""
+            if [ "${{ inputs.dry_run }}" = "true" ]; then
+              echo "> Dry run completed — packages were built and uploaded as workflow artifacts without pushing to NuGet.org."
+            else
+              echo "- **NuGet.org**: https://www.nuget.org/packages/${{ steps.meta.outputs.package_id }}/${{ steps.meta.outputs.version }}"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

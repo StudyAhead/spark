@@ -1,0 +1,120 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+
+	  <!-- Main Package Information -->
+	  <PackageId>SparkToolkit</PackageId>
+	  <Version>2.0.0</Version>
+	  <AssemblyVersion>2.0.0</AssemblyVersion>
+	  <FileVersion>2.0.0</FileVersion>
+	  <PackageVersion>2.0.0</PackageVersion>
+
+	  <!-- Package Metadata -->
+	  <Title>SPARK - Service Pack and Rapid Kit</Title>
+	  <Description>A powerful, opinionated starter toolkit for building enterprise-grade microservices with .NET 8. Complete solution including Redis caching, RabbitMQ/Redis Pub-Sub messaging, Entity Framework with PostgreSQL, MongoDB, MediatR CQRS, JWT authentication, API versioning, Swagger documentation, and background services.</Description>
+	  <Summary>Complete microservices toolkit for .NET 8 with messaging, caching, data access, authentication, and documentation</Summary>
+	  <PackageTags>microservices;dotnet;csharp;rabbitmq;redis;mongodb;postgresql;jwt;swagger;masstransit;mediatr;entityframework;backgroundservices;caching;messaging;toolkit;starter</PackageTags>
+
+	  <!-- Author and Company Information -->
+	  <Authors>MaxH2k3</Authors>
+	  <Company>StudyAhead</Company>
+	  <Product>SPARK - Service Pack and Rapid Kit</Product>
+	  <Copyright>Copyright © 2025 StudyAhead</Copyright>
+
+	  <!-- Repository and Links -->
+	  <PackageProjectUrl>https://github.com/StudyAhead/spark</PackageProjectUrl>
+	  <RepositoryUrl>https://github.com/StudyAhead/spark</RepositoryUrl>
+	  <RepositoryType>git</RepositoryType>
+	  <PackageReadmeFile>README.md</PackageReadmeFile>
+	  <PackageLicenseExpression>MIT</PackageLicenseExpression>
+	  <PackageIcon>icon.png</PackageIcon>
+
+	  <!-- Package Configuration -->
+	  <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
+	  <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
+	  <IncludeSymbols>true</IncludeSymbols>
+	  <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+	  <GenerateDocumentationFile>true</GenerateDocumentationFile>
+	  <NoWarn>1591;1608;1570;0618</NoWarn>
+
+	  <!-- Release Notes -->
+	  <PackageReleaseNotes>
+		  Initial release of SPARK - Complete microservices toolkit for .NET 8.
+
+		  🏗️ Core Infrastructure:
+		  - Centralized configuration with validation
+		  - Advanced dependency injection patterns
+		  - Global exception handling middleware
+		  - API versioning with Swagger documentation
+
+		  🔄 Message Queues &amp; Communication:
+		  - RabbitMQ integration with MassTransit
+		  - Redis Pub/Sub messaging
+		  - Apache Kafka support
+		  - MediatR CQRS with pipeline behaviors
+
+		  💾 Data Access &amp; Storage:
+		  - PostgreSQL with Entity Framework Core
+		  - MongoDB document database support
+		  - Redis distributed caching
+		  - Repository pattern implementation
+
+		  🔐 Security &amp; Authentication:
+		  - JWT authentication with Bearer support
+		  - Role-based authorization
+		  - Environment-based CORS configuration
+
+		  🧪 Development Features:
+		  - Swagger/OpenAPI with Scalar UI
+		  - FluentValidation integration
+		  - AutoMapper object mapping
+		  - Scalable background services
+
+		  See CHANGELOG.md for detailed release notes.
+	  </PackageReleaseNotes>
+	  
+  </PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Asp.Versioning.Mvc.ApiExplorer" Version="10.2.1" />
+		<PackageReference Include="Asp.Versioning.OpenApi" Version="10.2.3" />
+		<PackageReference Include="AutoMapper" Version="14.0.0" />
+		<PackageReference Include="Confluent.Kafka" Version="2.13.2" />
+		<PackageReference Include="FluentValidation" Version="12.1.1" />
+		<PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="12.1.1" />
+		<PackageReference Include="MassTransit" Version="8.5.9" />
+		<PackageReference Include="MassTransit.RabbitMQ" Version="8.5.9" />
+		<PackageReference Include="MediatR" Version="14.1.0" />
+		<PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.5" />
+		<PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.15" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.5" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Abstractions" Version="10.0.5" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.5">
+			<PrivateAssets>all</PrivateAssets>
+			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+		</PackageReference>
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.5" />
+		<PackageReference Include="Microsoft.Extensions.Caching.StackExchangeRedis" Version="10.0.5" />
+		<PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.5" />
+		<PackageReference Include="MongoDB.Bson" Version="3.7.1" />
+		<PackageReference Include="MongoDB.Driver" Version="3.7.1" />
+		<PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.1" />
+		<PackageReference Include="Polly" Version="8.6.6" />
+		<PackageReference Include="Scalar.AspNetCore" Version="3.3.0" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<None Include="..\README.md" Pack="true" PackagePath="\" />
+		<None Include="..\CHANGELOG.md" Pack="true" PackagePath="\" />
+		<None Include="..\icon.png" Pack="true" PackagePath="\" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <Folder Include="Core\Helpers\" />
+	</ItemGroup>
+
+
+</Project>
