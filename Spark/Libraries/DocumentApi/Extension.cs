@@ -1,27 +1,31 @@
-﻿using Microsoft.AspNetCore.Builder;
-using Microsoft.OpenApi.Models;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.Extensions.DependencyInjection;
 using Scalar.AspNetCore;
-using Swashbuckle.AspNetCore.Swagger;
+using Spark.Libraries.DocumentApi.AsyncApi;
+using Spark.Libraries.DocumentApi.AsyncApi.DevPlayground;
+using Spark.Libraries.DocumentApi.Scalar;
 
 namespace Spark.Libraries.DocumentApi
 {
     public static class ScalarConfig
     {
-        public static void UseScalar(this WebApplication app, Action<ScalarOptions>? scalarOption = null, Action<SwaggerOptions>? swaggerOption = null)
+        public static void UseScalar(
+            this WebApplication app,
+            Action<ScalarOptions>? scalarOption = null,
+            string endpointPrefix = "/scalar")
         {
-            app.UseSwagger(options =>
-            {
-                options.RouteTemplate = "/openapi/{documentName}.json";
-                options.PreSerializeFilters.Add((swagger, httpReq) =>
-                {
-                    swagger.Servers.Add(new OpenApiServer { Url = $"{httpReq.Scheme}://{httpReq.Host.Value}" });
-                });
-                swaggerOption?.Invoke(options);
-            });
+            app.MapOpenApi().WithDocumentPerVersion();
+            app.MapAsyncApi();
+            app.MapDevEventPlayground();
 
-            app.MapScalarApiReference(options =>
+            app.MapScalarApiReference(endpointPrefix, (options, httpContext) =>
             {
-                options.EndpointPathPrefix = "/scalar/{documentName}";
+                var configurators = httpContext.RequestServices.GetServices<IScalarOptionsConfigurator>();
+                foreach (var configurator in configurators)
+                {
+                    configurator.Configure(options, httpContext);
+                }
+
                 scalarOption?.Invoke(options);
             });
         }

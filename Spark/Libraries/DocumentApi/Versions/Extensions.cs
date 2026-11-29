@@ -6,9 +6,9 @@ namespace Spark.Libraries.DocumentApi.Versions
 {
     public static class ApiVersionConfig
     {
-        public static void AddAPIVersioning(this IServiceCollection services)
+        public static IApiVersioningBuilder AddAPIVersioning(this IServiceCollection services)
         {
-            services.AddApiVersioning(opt =>
+            return services.AddApiVersioning(opt =>
             {
                 opt.AssumeDefaultVersionWhenUnspecified = true;
                 opt.DefaultApiVersion = new ApiVersion(1);
@@ -18,7 +18,8 @@ namespace Spark.Libraries.DocumentApi.Versions
                         new QueryStringApiVersionReader(SystemConstant.HeaderApiVersion),
                         new UrlSegmentApiVersionReader()
                 );
-            }).AddApiExplorer(opt =>
+            }).AddMvc()
+            .AddApiExplorer(opt =>
             {
                 opt.GroupNameFormat = "'v'V";
                 opt.SubstituteApiVersionInUrl = true;

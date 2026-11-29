@@ -6,8 +6,8 @@ using Spark.Libraries.BackgroundServices.Settings;
 using Spark.Libraries.Cache;
 using Spark.Libraries.Configurations;
 using Spark.Libraries.DocumentApi;
+using Spark.Libraries.DocumentApi.OpenApi;
 using Spark.Libraries.DocumentApi.Settings;
-using Spark.Libraries.DocumentApi.Swagger;
 using Spark.Libraries.Middlewares;
 
 namespace Spark.Libraries
@@ -27,8 +27,8 @@ namespace Spark.Libraries
             builder.Services.Configure<DocumentApiSetting>(builder.Configuration.GetSection(nameof(DocumentApiSetting)));
             builder.Services.Configure<WorkerSetting>(builder.Configuration.GetSection(nameof(WorkerSetting)));
 
-            // Set up swagger
-            builder.Services.AddSwagger(builder.Configuration);
+            // Set up OpenAPI
+            builder.Services.AddOpenApiDocument(builder.Configuration);
 
             // Set up caching Redis
             builder.AddRedis();
@@ -40,7 +40,6 @@ namespace Spark.Libraries
             builder.Services.AddAuthorization();
             builder.Services.AddHttpContextAccessor();
             builder.Services.AddEndpointsApiExplorer();
-            builder.Services.AddSwaggerGen();
         }
 
         public static async Task UseLibrary(this WebApplication app)
